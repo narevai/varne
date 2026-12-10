@@ -9,10 +9,7 @@ from varne.providers.beszel.types import (
     BeszelSystemStats,
 )
 from varne.providers.docker.usage import PERCENT_FACTOR, SYSTEM_ENTITY, HourlyUsage
-
-# Beszel reports container memory in MiB and whole-machine memory/disk in GiB.
-MIB = 1024**2
-GIB = 1024**3
+from varne.units import GIB, MIB
 
 type Period = tuple[datetime, datetime]
 type Values = dict[tuple[str, str], float]
@@ -40,6 +37,7 @@ def container_sample(record: BeszelContainerStats) -> Sample:
 
     for container in record.stats:
         values[container.n, "cpu"] = container.c * PERCENT_FACTOR
+        # Beszel reports container memory in MiB, and the machine's in GiB.
         values[container.n, "memory"] = container.m * MIB
 
     return Sample(record.created, record.system, record.type, values)

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 from varne.config import SourceId, SourceType, StackId
-from varne.providers.docker.rates import CostLine
+from varne.providers.docker.types import CURRENCY, HOURS, CostLine
 from varne.providers.docker.usage import (
     PERCENT_FACTOR,
     SYSTEM_ENTITY,
@@ -14,7 +14,6 @@ from varne.providers.docker.usage import (
 )
 from varne.providers.types import RowFactBilling
 
-CURRENCY = "USD"
 IDLE = "Idle"
 
 HOUR = timedelta(hours=1)
@@ -144,12 +143,12 @@ def allocate_costs(
             service_category="Compute",
             service_provider_name="Self-hosted",
             consumed_quantity=hours[day, container],
-            consumed_unit="hours",
+            consumed_unit=HOURS,
             tags=tags(container, usage.images),
             pricing_category="Standard",
             pricing_currency=CURRENCY,
             pricing_quantity=hours[day, container],
-            pricing_unit="hours",
+            pricing_unit=HOURS,
         )
         for (day, container), cost in costs.items()
         if cost > 0

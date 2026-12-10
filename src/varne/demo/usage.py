@@ -13,9 +13,7 @@ from varne.providers.docker.usage import (
     HourlyUsage,
     RecordResponse,
 )
-
-MIB = 1024**2
-GIB = 1024**3
+from varne.units import GIB, MIB
 
 SYSTEM = "demo-server"
 

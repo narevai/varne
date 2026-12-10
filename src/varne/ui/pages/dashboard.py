@@ -15,6 +15,7 @@ from varne.catalog.images import ICON_FILES
 from varne.catalog.ownership import Ownership, duration, ownership, payback
 from varne.config import ConfigDocker, StackId, offered_sources
 from varne.dependencies import get_config_manager, get_db
+from varne.providers.docker.types import CostKind
 from varne.ui.components.amount_line import amount_line
 from varne.ui.components.application_costs import application_costs
 from varne.ui.components.bar import Segment, bar
@@ -163,10 +164,10 @@ def app_count(comparison: Comparison) -> int:
 
 
 # What the lines of the cost of a machine are called on the page.
-LINE_LABELS = {
-    "Hardware amortization": "Cost of hardware",
-    "Electricity": "Cost of electricity",
-    "Hosting": "Cost of hosting",
+LINE_LABELS: dict[CostKind, str] = {
+    CostKind.HARDWARE: "Cost of hardware",
+    CostKind.ELECTRICITY: "Cost of electricity",
+    CostKind.HOSTING: "Cost of hosting",
 }
 
 
@@ -178,7 +179,7 @@ def breakdown(owned: Ownership, avoided_cost: Decimal) -> None:
         if result is not None:
             amount_line(
                 "Payback period",
-                "never, the subscriptions cost less than the machines"
+                "never, the subscriptions cost less than running the machines"
                 if result.months is None
                 else duration(result.months),
                 apart=True,
@@ -270,13 +271,13 @@ def dashboard_view(comparison: Comparison, owned: Ownership | None) -> None:
             ],
             scale,
         )
-        lines: list[tuple[str, Decimal]] = (
+        lines: list[tuple[CostKind, Decimal]] = (
             list(owned.lines) if owned is not None else []
         )
         total(
             "Total",
             comparison.machine_cost,
-            [(LINE_LABELS.get(name, name), cost) for name, cost in lines],
+            [(LINE_LABELS[kind], cost) for kind, cost in lines],
         )
 
         if owned is not None:

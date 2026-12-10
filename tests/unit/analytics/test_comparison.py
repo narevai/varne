@@ -6,8 +6,8 @@ from varne.analytics.comparison import get_container_costs
 from varne.catalog.comparison import ContainerCost, compare, image_of
 from varne.db.types import DatabaseBackend
 from varne.providers.beszel.usage import BeszelUsage
-from varne.providers.docker.rates import CostLine
 from varne.providers.docker.service import DockerService
+from varne.providers.docker.types import CostKind, CostLine
 
 # The recorded hub has the last hour of the 20th of November 2026 in it.
 NOW = datetime(2026, 11, 20, 15, tzinfo=UTC)
@@ -21,7 +21,7 @@ def test_costs_come_from_the_billing_of_docker_sources(
         beszel_usage,
         "stack",
         "source",
-        [CostLine("Hosting", Decimal(1), Decimal(1), "hours")],
+        [CostLine(CostKind.HOSTING, Decimal(1))],
         lookback_days=1,
         now=lambda: NOW,
     ).fetch_source_data()

@@ -5,6 +5,7 @@ from varne.providers.docker.rates import (
     electricity_cost_per_hour,
     hardware_cost_per_hour,
 )
+from varne.providers.docker.types import CostKind
 
 
 def test_machine_cost_is_split_over_years_days_and_hours():
@@ -27,24 +28,21 @@ def test_hardware_mode_has_amortization_and_electricity_lines():
         electricity_price_per_kwh=Decimal("0.5"),
     )
 
-    assert [
-        (line.service_name, line.cost_per_hour, line.quantity_per_hour, line.unit)
-        for line in lines
-    ] == [
-        ("Hardware amortization", Decimal(1), Decimal(1), "hours"),
-        ("Electricity", Decimal("0.1"), Decimal("0.2"), "kWh"),
+    assert [(line.kind, line.cost_per_hour) for line in lines] == [
+        (CostKind.HARDWARE, Decimal(1)),
+        (CostKind.ELECTRICITY, Decimal("0.1")),
     ]
 
 
 def test_hardware_mode_without_power_has_no_electricity_line():
     lines = cost_lines(None, Decimal(52560), Decimal(6), None, None)
 
-    assert [line.service_name for line in lines] == ["Hardware amortization"]
+    assert [line.kind for line in lines] == [CostKind.HARDWARE]
 
 
 def test_hourly_mode_is_a_single_line():
     lines = cost_lines(Decimal("0.35"), None, Decimal(6), None, None)
 
-    assert [(line.service_name, line.cost_per_hour, line.unit) for line in lines] == [
-        ("Hosting", Decimal("0.35"), "hours")
+    assert [(line.kind, line.cost_per_hour) for line in lines] == [
+        (CostKind.HOSTING, Decimal("0.35"))
     ]

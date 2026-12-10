@@ -3,14 +3,14 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 from varne.providers.docker.allocation import IDLE, allocate_costs, elapsed
-from varne.providers.docker.rates import CostLine
+from varne.providers.docker.types import CostKind, CostLine
 from varne.providers.docker.usage import DockerUsage, HourlyUsage
 from varne.providers.types import RowFactBilling
 
 GIB = 1024**3
 DAY = datetime(2026, 9, 9, tzinfo=UTC)
 END = datetime(2026, 9, 11, tzinfo=UTC)
-LINES = [CostLine("Hosting", Decimal(1), Decimal(1), "hours")]
+LINES = [CostLine(CostKind.HOSTING, Decimal(1))]
 
 
 def at(hour: int, day: int = 9) -> datetime:
@@ -139,8 +139,8 @@ def test_every_day_gets_its_own_rows():
 
 def test_the_cost_of_all_lines_is_split_the_same_way():
     lines = [
-        CostLine("Hardware amortization", Decimal("0.5"), Decimal(1), "hours"),
-        CostLine("Electricity", Decimal("0.5"), Decimal("0.1"), "kWh"),
+        CostLine(CostKind.HARDWARE, Decimal("0.5")),
+        CostLine(CostKind.ELECTRICITY, Decimal("0.5")),
     ]
     hours = machine(at(10)) + container(at(10), "web", 1000, 4)
 

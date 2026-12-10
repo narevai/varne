@@ -7,9 +7,7 @@ from typing import cast
 from varne.catalog.hosted import HostedApp
 from varne.catalog.images import Application, application_name, identify
 from varne.providers.docker.allocation import IDLE
-
-HOURS_PER_MONTH = Decimal(730)
-HOURS_PER_DAY = Decimal(24)
+from varne.units import HOURS_PER_DAY, HOURS_PER_MONTH
 
 # Containers whose image says nothing about the application.
 OTHER = "Other"
