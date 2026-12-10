@@ -5,6 +5,12 @@
   "workspaceFolder": "/workspace",
   "overrideCommand": false,
   "shutdownAction": "stopCompose",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "26",
+      "pnpmVersion": "latest"
+    }
+  },
   "postCreateCommand": "make install",
   "customizations": {
     "vscode": {
