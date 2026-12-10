@@ -40,7 +40,6 @@ def bar_chart(
     time_format: str = "%b %d",
 ):
     df = df.assign(**{y: df[y].astype(float)})
-    total = cast(float, df[y].sum())
     df = group_small_series(df, y, series, top)
     names = sorted(
         cast(list[str], df[series].unique().tolist()), key=lambda n: (n == OTHER, n)
@@ -113,9 +112,6 @@ def bar_chart(
 
     with ui.column().classes("w-full gap-1 chart-block"):
         ui.label(title).classes("text-sm font-medium")
-        with ui.row().classes("gap-1 text-sm"):
-            ui.label("Total").classes("faint")
-            ui.label(f"{total:,.2f}").classes("font-medium")
         widget = alt.JupyterChart(
             chart, embed_options={"renderer": "svg", "actions": False}
         )
