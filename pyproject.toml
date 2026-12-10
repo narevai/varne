@@ -8,15 +8,15 @@ version = "1.0.0"
 description = "varne - selfhosted FinOps platform"
 requires-python = ">=3.14,<3.15"
 dependencies = [
-    "fastapi==0.143.1",
-    "uvicorn[standard]==0.52.4",
-    "nicegui[altair,anywidget]==4.0.0",
+    "fastapi==0.166.0",
+    "uvicorn[standard]==0.56.0",
+    "nicegui[altair,anywidget]==4.1.0",
     "ibis-framework[duckdb]==12.0.0",
-    "duckdb==1.5.5",
-    "loguru==0.7.3",
-    "pydantic==2.13.5",
-    "pydantic-settings==2.15.0",
-    "httpx2==2.12.0",
+    "duckdb==1.5.6",
+    "loguru==0.8.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "httpx2==2.18.1",
 ]
 
 [tool.uv]
@@ -74,13 +74,13 @@ reportMissingTypeStubs = false
 
 [dependency-groups]
 dev = [
-    "ruff==0.16.5",
-    "pytest==9.1.1",
-    "pytest-asyncio==1.4.0",
-    "httpx2==2.12.0",
-    "pytest-recording==0.13.4",
-    "vcrpy==8.3.0",
-    "basedpyright==1.39.10",
+    "ruff==0.17.6",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "httpx2==2.18.1",
+    "pytest-recording==0.15.0",
+    "vcrpy==8.5.0",
+    "basedpyright==1.40.2",
     "debugpy==1.8.22",
 ]
 
