@@ -4,20 +4,18 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 
-from varne.catalog.comparison import HOURS_PER_MONTH
 from varne.config import ConfigDocker
 from varne.providers.docker.rates import cost_lines
-
-# The length of a month, for saying how long a number of months is in days.
-DAYS_PER_MONTH = Decimal("30.4375")
+from varne.providers.docker.types import CostKind
+from varne.units import DAYS_PER_MONTH, HOURS_PER_MONTH
 
 
 @dataclass(frozen=True)
 class Ownership:
     """The cost of the machines in a month, and what it is made of."""
 
-    # `(name, USD per month)`; together they are the cost of the machines.
-    lines: tuple[tuple[str, Decimal], ...]
+    # `(kind, USD per month)`; together they are the cost of the machines.
+    lines: tuple[tuple[CostKind, Decimal], ...]
     total: Decimal
     # What was paid for the hardware. It is not known of machines that are rented by
     # the hour, and then there is nothing that could pay back.
@@ -29,8 +27,9 @@ class Payback:
     """When the hardware has paid for itself with the subscriptions it replaces."""
 
     hardware_price: Decimal
-    # What is saved in a month: the subscriptions that are not paid, less what the
-    # machines cost, which is the "avoided" of the page.
+    # What is saved in a month: the subscriptions that are not paid, less what running
+    # the machines costs. The hardware is not part of it, its price is what is paid
+    # back, so this is more than the "avoided" of the page.
     saved_per_month: Decimal
     # `None` when nothing is saved, and so it never pays back.
     months: Decimal | None
@@ -42,7 +41,7 @@ def ownership(sources: Sequence[ConfigDocker], total: Decimal) -> Ownership | No
     The lines come from the configuration and are scaled to `total`, which comes from
     what was pulled, so that the two never show a different sum.
     """
-    raw: dict[str, Decimal] = {}
+    raw: dict[CostKind, Decimal] = {}
     for source in sources:
         for line in cost_lines(
             source.cost.hourly_cost,
@@ -51,9 +50,8 @@ def ownership(sources: Sequence[ConfigDocker], total: Decimal) -> Ownership | No
             source.cost.power_draw_watts,
             source.cost.electricity_price_per_kwh,
         ):
-            raw[line.service_name] = (
-                raw.get(line.service_name, Decimal(0))
-                + line.cost_per_hour * HOURS_PER_MONTH
+            raw[line.kind] = (
+                raw.get(line.kind, Decimal(0)) + line.cost_per_hour * HOURS_PER_MONTH
             )
 
     whole = sum(raw.values(), Decimal(0))
@@ -61,7 +59,7 @@ def ownership(sources: Sequence[ConfigDocker], total: Decimal) -> Ownership | No
         return None
 
     scale = total / whole
-    lines = tuple((name, cost * scale) for name, cost in raw.items())
+    lines = tuple((kind, cost * scale) for kind, cost in raw.items())
     prices = [source.cost.machine_cost for source in sources]
 
     return Ownership(
@@ -80,7 +78,11 @@ def payback(owned: Ownership, avoided_cost: Decimal) -> Payback | None:
     if owned.hardware_price is None:
         return None
 
-    saved = avoided_cost - owned.total
+    running = sum(
+        (cost for kind, cost in owned.lines if kind is not CostKind.HARDWARE),
+        Decimal(0),
+    )
+    saved = avoided_cost - running
     return Payback(
         hardware_price=owned.hardware_price,
         saved_per_month=saved,

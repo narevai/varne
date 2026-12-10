@@ -9,8 +9,8 @@ from loguru import logger
 from varne.config import DEFAULT_LOOKBACK_DAYS, SourceId, SourceType, StackId
 from varne.db.types import DatabaseBackend
 from varne.providers.base import ProviderService, utc_now
-from varne.providers.docker.allocation import CURRENCY, allocate_costs
-from varne.providers.docker.rates import CostLine
+from varne.providers.docker.allocation import allocate_costs
+from varne.providers.docker.types import CURRENCY, CostLine
 from varne.providers.docker.usage import UsageSource
 from varne.providers.types import RowDimSourceMeta, RowFactUsage
 
@@ -67,7 +67,7 @@ class DockerService(ProviderService):
                 meta.append(
                     self._meta(
                         extracted_at,
-                        f"{line.service_name} per hour",
+                        f"{line.kind}_per_hour",
                         f"{per_hour} {CURRENCY}",
                     )
                 )

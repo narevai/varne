@@ -1,16 +1,7 @@
-from dataclasses import dataclass
 from decimal import Decimal
 
-HOURS_PER_YEAR = Decimal(365 * 24)
-WATTS_PER_KILOWATT = Decimal(1000)
-
-
-@dataclass(frozen=True)
-class CostLine:
-    service_name: str
-    cost_per_hour: Decimal
-    quantity_per_hour: Decimal
-    unit: str
+from varne.providers.docker.types import CostKind, CostLine
+from varne.units import HOURS_PER_YEAR, WATTS_PER_KILOWATT
 
 
 def hardware_cost_per_hour(
@@ -33,26 +24,22 @@ def cost_lines(
     electricity_price_per_kwh: Decimal | None,
 ) -> list[CostLine]:
     if hourly_cost is not None:
-        return [CostLine("Hosting", hourly_cost, Decimal(1), "hours")]
+        return [CostLine(CostKind.HOSTING, hourly_cost)]
 
     assert machine_cost is not None
 
     lines = [
         CostLine(
-            "Hardware amortization",
+            CostKind.HARDWARE,
             hardware_cost_per_hour(machine_cost, amortization_years),
-            Decimal(1),
-            "hours",
         )
     ]
 
     if power_draw_watts is not None and electricity_price_per_kwh is not None:
         lines.append(
             CostLine(
-                "Electricity",
+                CostKind.ELECTRICITY,
                 electricity_cost_per_hour(power_draw_watts, electricity_price_per_kwh),
-                power_draw_watts / WATTS_PER_KILOWATT,
-                "kWh",
             )
         )
 

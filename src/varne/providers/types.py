@@ -61,7 +61,8 @@ class RowFactBilling(BaseModel):
     billed_cost: Amount
     billing_currency: str
     effective_cost: Amount
-    service_name: str
+    # `None` for cost that belongs to no service, as a machine's unused capacity.
+    service_name: str | None
     service_category: str
     service_provider_name: str
     consumed_quantity: Amount | None

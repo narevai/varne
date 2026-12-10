@@ -6,10 +6,8 @@ from typing import cast
 
 from varne.catalog.hosted import HostedApp
 from varne.catalog.images import Application, application_name, identify
-from varne.providers.docker.allocation import IDLE
-
-HOURS_PER_MONTH = Decimal(730)
-HOURS_PER_DAY = Decimal(24)
+from varne.config import SourceId
+from varne.units import HOURS_PER_DAY, HOURS_PER_MONTH
 
 # Containers whose image says nothing about the application.
 OTHER = "Other"
@@ -17,11 +15,23 @@ OTHER = "Other"
 
 @dataclass(frozen=True)
 class ContainerCost:
-    source_id: str
+    source_id: SourceId
     name: str
     image: str | None
     cost: Decimal
     hours: Decimal
+
+
+@dataclass(frozen=True)
+class IdleCost:
+    """What no container of a machine used."""
+
+    source_id: SourceId
+    cost: Decimal
+    hours: Decimal
+
+
+type MachineCost = ContainerCost | IdleCost
 
 
 @dataclass(frozen=True)
@@ -74,7 +84,7 @@ def image_of(tags: str) -> str | None:
     return cast(dict[str, str], json.loads(tags)).get("image")
 
 
-def compare(costs: Iterable[ContainerCost]) -> Comparison:
+def compare(costs: Iterable[MachineCost]) -> Comparison:
     """What every application costs to run, and what it would cost as a subscription.
 
     The costs cover the days of data there are and are scaled to a month, so
@@ -86,7 +96,7 @@ def compare(costs: Iterable[ContainerCost]) -> Comparison:
     """
     costs = list(costs)
 
-    hours_per_source: dict[str, Decimal] = {}
+    hours_per_source: dict[SourceId, Decimal] = {}
     for item in costs:
         hours_per_source[item.source_id] = (
             hours_per_source.get(item.source_id, Decimal(0)) + item.hours
@@ -100,7 +110,7 @@ def compare(costs: Iterable[ContainerCost]) -> Comparison:
     containers: dict[str, dict[str, Decimal]] = {}
     found: dict[str, Application] = {}
     for item in costs:
-        if item.name == IDLE:
+        if isinstance(item, IdleCost):
             idle += item.cost * to_month
             continue
 
@@ -152,9 +162,6 @@ def compare(costs: Iterable[ContainerCost]) -> Comparison:
     )
 
 
-def application_of(name: str, image: str | None) -> str:
-    """The application a container belongs to, or `Idle` for unused capacity."""
-    if name == IDLE:
-        return IDLE
-
+def application_of(image: str | None) -> str:
+    """The application a container belongs to, by the image it was started from."""
     return application_name(image) or OTHER

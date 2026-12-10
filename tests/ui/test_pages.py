@@ -12,8 +12,8 @@ from tests.beszel import recorded_hub
 from varne.config import READ_ONLY_MESSAGE, SourceType
 from varne.db.schema import TableName
 from varne.dependencies import get_db, get_http
-from varne.providers.docker.rates import CostLine
 from varne.providers.docker.service import DockerService
+from varne.providers.docker.types import CostKind, CostLine
 from varne.providers.types import RowDimSourceMeta
 
 
@@ -335,7 +335,7 @@ def pull_recorded_hub() -> None:
             usage,
             "stack_a",
             "lab",
-            [CostLine("Hosting", Decimal(1), Decimal(1), "hours")],
+            [CostLine(CostKind.HOSTING, Decimal(1))],
             lookback_days=1,
             now=lambda: datetime(2026, 11, 20, 15, tzinfo=UTC),
         ).fetch_source_data()

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 from varne.config import SourceId, SourceType, StackId
-from varne.providers.docker.rates import CostLine
+from varne.providers.docker.types import CURRENCY, HOURS, CostLine
 from varne.providers.docker.usage import (
     PERCENT_FACTOR,
     SYSTEM_ENTITY,
@@ -13,9 +13,6 @@ from varne.providers.docker.usage import (
     HourlyUsage,
 )
 from varne.providers.types import RowFactBilling
-
-CURRENCY = "USD"
-IDLE = "Idle"
 
 HOUR = timedelta(hours=1)
 DAY = timedelta(days=1)
@@ -93,8 +90,8 @@ def allocate_costs(
     """Split the machine's cost over its containers, an hour at a time.
 
     Every hour that has happened costs the machine the same, used or not. What
-    the containers did not use is booked as `Idle`, so the rows of a day always
-    add up to the cost of the machine. Nothing is booked before the first hour
+    the containers did not use is booked without a service name, so the rows of a
+    day always add up to the cost of the machine. Nothing is booked before the first hour
     the monitoring has data for, as the machine's cost would show a month the
     app never watched.
     """
@@ -140,22 +137,30 @@ def allocate_costs(
             billed_cost=cost,
             billing_currency=CURRENCY,
             effective_cost=cost,
-            service_name=IDLE if container is None else container[1],
+            service_name=None if container is None else container[1],
             service_category="Compute",
             service_provider_name="Self-hosted",
             consumed_quantity=hours[day, container],
-            consumed_unit="hours",
+            consumed_unit=HOURS,
             tags=tags(container, usage.images),
             pricing_category="Standard",
             pricing_currency=CURRENCY,
             pricing_quantity=hours[day, container],
-            pricing_unit="hours",
+            pricing_unit=HOURS,
         )
         for (day, container), cost in costs.items()
         if cost > 0
     ]
 
-    return sorted(rows, key=lambda row: (row.charge_period_start, row.service_name))
+    # unused capacity last, as the database sorts a missing name
+    return sorted(
+        rows,
+        key=lambda row: (
+            row.charge_period_start,
+            row.service_name is None,
+            row.service_name or "",
+        ),
+    )
 
 
 def tags(container: Container | None, images: dict[Container, str]) -> str:

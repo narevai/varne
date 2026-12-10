@@ -7,14 +7,14 @@ import ibis
 from varne.db.schema import TableName
 from varne.db.types import DatabaseBackend
 from varne.providers.beszel.usage import BeszelUsage
-from varne.providers.docker.rates import CostLine
 from varne.providers.docker.service import DockerService
+from varne.providers.docker.types import CostKind, CostLine
 
 # The recorded hub has the last hour of the 20th of November 2026 in it.
 NOW = datetime(2026, 11, 20, 15, tzinfo=UTC)
 LINES = [
-    CostLine("Hardware amortization", Decimal(1), Decimal(1), "hours"),
-    CostLine("Electricity", Decimal("0.1"), Decimal("0.2"), "kWh"),
+    CostLine(CostKind.HARDWARE, Decimal(1)),
+    CostLine(CostKind.ELECTRICITY, Decimal("0.1")),
 ]
 
 
@@ -44,10 +44,11 @@ def test_the_cost_is_split_over_the_containers_and_idle_capacity(
 
     services = set(
         cast(
-            list[str], db.table(TableName.FACT_BILLING).service_name.execute().tolist()
+            list[str | None],
+            db.table(TableName.FACT_BILLING).service_name.execute().tolist(),
         )
     )
-    assert "Idle" in services
+    assert None in services
     assert "compose-lab-elastic-search-1" in services
     assert len(services) > 100
 
@@ -111,7 +112,7 @@ def test_sync_stores_the_systems_and_the_rates(
         )
     )
     assert pairs == [
-        ("Electricity per hour", "0.100000 USD"),
-        ("Hardware amortization per hour", "1.000000 USD"),
+        ("electricity_per_hour", "0.100000 USD"),
+        ("hardware_per_hour", "1.000000 USD"),
         ("system", "compose-lab"),
     ]
