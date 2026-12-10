@@ -1,7 +1,7 @@
 # Varne
 
 - [Demo](https://demo.varne.dev)
-- [Documentation](https://www.narev.ai/docs/varne/)
+- [Documentation](https://www.narev.ai/docs/varne)
 
 [![GitHub last commit](https://img.shields.io/github/last-commit/narevai/varne)](https://github.com/narevai/varne/commits)
 [![Latest tag](https://img.shields.io/github/v/tag/narevai/varne?label=latest)](https://github.com/narevai/varne/tags)
