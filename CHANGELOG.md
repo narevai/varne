@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-10
+
+### Changed
+
+- Expand the Varne documentation with a first-host walkthrough, dashboard examples, and deployment guidance.
+
+### Fixed
+
+- Point the sidebar and empty-state documentation links to the [Varne documentation](https://www.narev.ai/docs/varne).
+
 ### Removed
 
 - Retire Varne v0: the `0.x` branch no longer gets maintenance, CI builds or Renovate updates. Its documentation is archived under the "v0" group in the docs.
