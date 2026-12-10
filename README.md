@@ -1,33 +1,28 @@
 # Varne
 
+- [Demo](https://demo.varne.dev)
+- [Documentation](https://www.narev.ai/docs/varne/)
+
 [![GitHub last commit](https://img.shields.io/github/last-commit/narevai/varne)](https://github.com/narevai/varne/commits)
 [![Latest tag](https://img.shields.io/github/v/tag/narevai/varne?label=latest)](https://github.com/narevai/varne/tags)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 
 [![Varne dashboard showing monthly hosting costs](docs/images/oss/varne/dashboard.png)](docs/images/oss/varne/dashboard.png)
 
-[![Per-application cost comparison with hosted plans](docs/images/oss/varne/comparison.png)](docs/images/oss/varne/comparison.png)
-
 Varne shows what each app on your Docker host costs to run. It combines your machine’s cost with container usage from Beszel and compares the monthly estimate with hosted subscriptions.
-
-In this sample stack, Immich accounts for **$2.34/month** of the machine’s cost. The catalog lists iCloud+ 2 TB at **$9.99/month**. The **$7.65** difference becomes savings if running Immich lets you cancel that plan. [Read the dashboard](docs/oss/varne/guides/dashboard.mdx)
-
-- [Explore the live demo](https://demo.varne.dev)
-- [Getting started](#getting-started)
-- [Documentation](https://www.narev.ai/docs/varne/)
 
 ## DevLog
 
 **Varne is written by hand.** The docs are fully vibecoded. We welcome hand-written contributions and not welcome slop.
 
-Watch the app take shape, from the first UI to the data pipeline. Each featured recording links to its pull request so you can follow along in the diff.
+Watch the app take shape on YouTube.
 
 | <a href="https://youtu.be/QZhYUPvFr_c"><img src="https://i.ytimg.com/vi/QZhYUPvFr_c/mqdefault.jpg" width="160" alt="Watch Cassette Replay for Vercel"></a> | <a href="https://youtu.be/KRvkaM2O2ho"><img src="https://i.ytimg.com/vi/KRvkaM2O2ho/mqdefault.jpg" width="160" alt="Watch Data pipeline"></a> | <a href="https://youtube.com/live/50ahIxMfuJU?feature=share"><img src="https://i.ytimg.com/vi/50ahIxMfuJU/mqdefault.jpg" width="160" alt="Watch Basic UI 1"></a> |
 | :---: | :---: | :---: |
 | [Cassette Replay for Vercel](https://youtu.be/QZhYUPvFr_c)<br>[#222](https://github.com/narevai/varne/pull/222) | [Data pipeline](https://youtu.be/KRvkaM2O2ho)<br>[#212](https://github.com/narevai/varne/pull/212) | [Basic UI 1](https://youtube.com/live/50ahIxMfuJU?feature=share)<br>[#207](https://github.com/narevai/varne/pull/207) |
 
 <details>
-<summary>Five more DevLog episodes</summary>
+<summary>More DevLog episodes</summary>
 
 | Watch | Episode | Pull request |
 | --- | --- | --- |
