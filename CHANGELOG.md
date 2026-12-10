@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Point the sidebar and empty-state documentation links to the [Varne documentation](https://www.narev.ai/docs/varne).
+- Calculate the payback period from what running the machines costs (electricity), so hardware amortization is no longer subtracted from the monthly savings and then paid back a second time.
+- Book a machine's unused capacity without a service name instead of as `Idle`, so a container named `Idle` is no longer counted as idle cost.
 
 ### Removed
 
