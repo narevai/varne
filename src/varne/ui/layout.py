@@ -11,7 +11,7 @@ from varne.ui import theme  # noqa: F401
 from varne.ui.components.nav_item import nav_item
 from varne.ui.components.tip import tip
 
-DOCS_URL = "https://www.narev.ai/docs/varne/v1/index"
+DOCS_URL = "https://www.narev.ai/docs/varne"
 
 
 class Layout:
