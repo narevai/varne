@@ -4,8 +4,7 @@
     "config:recommended"
   ],
   "baseBranches": [
-    "main",
-    "0.x"
+    "main"
   ],
   "fetchChangeLogs": "off",
   "prBodyNotes": [],
