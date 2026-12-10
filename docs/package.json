@@ -3,7 +3,7 @@
   "version": "1.0.0-alpha.0",
   "description": "Documentation for Varne - selfhosted FinOps platform",
   "scripts": {
-    "dev": "npx mintlify@4.2.510 dev",
-    "test": "npx mintlify@4.2.510 broken-links"
+    "dev": "npx mintlify@4.3.157 dev",
+    "test": "npx mintlify@4.3.157 broken-links"
   }
 }
