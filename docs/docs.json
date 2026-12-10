@@ -68,6 +68,21 @@
                   "oss/varne/sources/umami"
                 ],
                 "icon": "plug"
+              },
+              {
+                "group": "v0",
+                "pages": [
+                  "oss/varne/v0/index",
+                  "oss/varne/v0/focus-specification",
+                  "oss/varne/v0/getting-started/deployment",
+                  "oss/varne/v0/getting-started/sync-providers",
+                  "oss/varne/v0/connect-providers/index",
+                  "oss/varne/v0/connect-providers/aws",
+                  "oss/varne/v0/connect-providers/azure",
+                  "oss/varne/v0/connect-providers/gcp",
+                  "oss/varne/v0/connect-providers/openai"
+                ],
+                "icon": "box-archive"
               }
             ]
           }
