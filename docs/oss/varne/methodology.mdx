@@ -1,0 +1,41 @@
+---
+title: "Methodology"
+description: "How Varne divides a machine’s cost among containers, estimates a monthly total, and compares it with hosted subscriptions."
+---
+
+Varne starts with the cost of running the whole machine. Container usage determines how much of that cost belongs to each application. The dashboard then compares the monthly machine cost with the subscriptions those applications could replace. All amounts are in USD.
+
+## Calculate the hourly machine cost
+
+For a rented machine, Varne uses the hourly rate you enter. For hardware you own, it spreads the purchase price over its configured lifetime and adds electricity when you supply a power draw and electricity rate.
+
+| Component | Hourly cost |
+| --- | --- |
+| Hardware | Purchase price ÷ (years of use × 8,760) |
+| Electricity | Power draw in watts ÷ 1,000 × price per kWh |
+
+## Allocate cost to containers and applications
+
+For each hour, Varne averages each container’s share of total CPU capacity and its share of total memory. A container using 20% of CPU capacity and 10% of memory receives 15% of that hour’s machine cost. When the measured shares exceed 100% in total, Varne scales them down proportionally. Any remainder goes to **Idle**.
+
+Allocation begins at the first observed hour. Later hours with missing capacity data count as idle, and the current hour counts only for the time elapsed. The [Docker source reference](/oss/varne/sources/docker#how-the-cost-is-split) describes allocation across monitored systems.
+
+Varne identifies applications by container image and adds up costs for images that match the same application. A database or cache can therefore appear separately from the app it supports. Unrecognised images contribute to **Other**.
+
+## Estimate a monthly cost
+
+Varne divides the stack’s total allocated cost, including idle capacity, by the hours covered and multiplies by 730. With several sources, it sums their costs and uses the longest source period because the machines can run at the same time. For example, a single machine costing $12 over 240 hours projects to $36.50 for a 730-hour month.
+
+Expand **Cost of self-hosting** on the dashboard to see the components. In this example, the monthly estimate includes $33.41 for hardware and $15.33 for electricity.
+
+![Monthly self-hosting estimate broken down into hardware and electricity.](/images/oss/varne/machine-cost-breakdown.png)
+
+## Compare hosted alternatives and calculate ROI
+
+**Avoided cost** is the sum of the monthly catalog prices for distinct subscriptions the stack could replace. If Ollama and Open WebUI both match ChatGPT Plus, its price counts once. Applications without a hosted match still contribute to the machine cost. The [supported applications catalog](/oss/varne/self-hosted/supported-apps) lists the plans and their price sources.
+
+![Hosted subscriptions included in the monthly comparison.](/images/oss/varne/hosted-plans.png)
+
+`ROI = (monthly avoided cost − monthly machine cost) ÷ monthly machine cost`
+
+For example, $60 in hosted alternatives against a $40 machine cost gives a 50% return. That comparison translates into savings only to the extent that you would otherwise buy those plans. Plan features, seat counts, and current prices can differ from the catalog assumptions. For a worked dashboard example, see [Read your dashboard](/oss/varne/guides/dashboard).

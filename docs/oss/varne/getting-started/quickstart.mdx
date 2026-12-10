@@ -1,73 +1,65 @@
 ---
-title: "Quickstart"
-description: "Run Varne with Docker, connect a Beszel hub, and see what each of your containers costs."
+title: "Run Varne locally"
+sidebarTitle: "Getting started"
+icon: "rocket"
+description: "Start Varne, connect your first Docker host, and sync its usage to see what your applications cost."
 ---
 
-This guide takes you from nothing to a dashboard that shows what every container on your machine costs. You need Docker and a running [Beszel](https://beszel.dev) hub with an agent on the machine. See [Connect Beszel](/oss/varne/sources/beszel) if you have not set one up.
+## Start Varne
+
+Run this Docker command from the directory where you want to keep your configuration and database.
+
+```bash
+docker run -d \
+  --name varne \
+  -p 127.0.0.1:8000:8000 \
+  -v "$PWD/data:/app/data" \
+  -v "$PWD/config:/app/config" \
+  ghcr.io/narevai/varne:latest
+```
+
+Open [localhost:8000](http://localhost:8000). A fresh installation shows **No stacks yet**.
+
+![Fresh dashboard with No stacks yet and the Open Integrations button.](/images/oss/varne/no-stacks.png)
+
+
+## Connect your first Docker host
+
+To calculate costs for your own containers, connect a [Beszel hub](/oss/varne/sources/beszel) that already shows their usage. From the dashboard, click **Open Integrations**.
+
+![Expanded Docker source form showing an hourly machine cost and the Beszel connection fields.](/images/oss/varne/docker-source.png)
 
 <Steps>
-  <Step title="Start Varne">
-    Run the container. It keeps its data and its configuration in two folders next to where you run the command.
-
-    ```bash
-    docker run -d \
-      --name varne \
-      -p 8000:8000 \
-      -v $(pwd)/data:/app/data \
-      -v $(pwd)/config:/app/config \
-      ghcr.io/narevai/varne:nightly
-    ```
-
-    Open [http://localhost:8000](http://localhost:8000). On first start Varne creates an empty `config/varne.yaml`, so the **Dashboard** asks you to add a stack on the **Integrations** page.
-
-    <Warning>
-      Varne has no login. Run it on `localhost` or on a private network, not on the public internet. See [Deploy with Docker](/oss/varne/getting-started/deployment#keep-varne-private).
-    </Warning>
+  <Step title="Create a stack">
+    Under **Configuration → Form**, click **Add stack**. Enter a name such as **Homelab**. A stack groups the sources you want to compare together.
   </Step>
-
-  <Step title="Add a stack and a Docker source">
-    1. Open **Integrations**. The editor at the bottom opens on the **Form** tab.
-    2. Click **Add stack** and name it, for example **Homelab**. Varne fills in the id for you.
-    3. In the stack, click **Add source** and choose **docker**.
-    4. Say what the machine costs: switch to **Rented, per hour** and enter the hourly price, or to **Own hardware** and enter its price. See [how the machine cost is built](/oss/varne/sources/docker#how-the-machine-cost-is-built).
-    5. Under **Usage**, enter the **URL** of your Beszel hub and the **email** and **password** of a Beszel user.
-    6. Click **Save**.
-
-    Prefer YAML? Open the **YAML** tab and paste this instead:
-
-    ```yaml config/varne.yaml
-    stacks:
-      - id: homelab
-        name: Homelab
-        sources:
-          - id: server
-            name: Server
-            type: docker
-            cost:
-              hourly_cost: 0.05
-            usage:
-              type: beszel
-              url: http://beszel:8090
-              email: you@example.com
-              password_env: BESZEL_PASSWORD
-    ```
-
-    The `password_env` form reads the password from an environment variable, so it never sits in the file. Pass it to the container with `-e BESZEL_PASSWORD=...`. The `url` has to work from inside the Varne container. See [choose the right url](/oss/varne/sources/beszel#choose-the-right-url).
+  <Step title="Add a Docker source">
+    Click **Add source**, then expand the new **Homelab** entry marked **docker**. Give the machine a name such as **Server**.
   </Step>
-
-  <Step title="Sync the source">
-    On **Integrations**, your source is in the table with **Never** under **Last synced**. Click **Sync**.
-
-    Varne reads the last 30 days of container usage from Beszel, splits the cost of the machine across your containers, and shows the date of the sync.
+  <Step title="Enter the machine cost">
+    Choose **Rented, per hour** and enter your hourly rate in USD. For a machine you bought, choose **Own hardware** and replace the example values with your purchase price, amortization period, and power costs.
   </Step>
+  <Step title="Connect to Beszel">
+    Under **Usage from Beszel**, enter the hub URL and email. Use a URL reachable from inside the Varne container. The default `http://beszel:8090` works when both containers share a Docker network and the hub service is named `beszel`. [Choose the right URL for your installation](/oss/varne/sources/beszel#choose-the-right-url).
+  </Step>
+  <Step title="Save the credentials">
+    Under **Beszel password**, choose **Value**, enter the hub password, and click **Save**. This stores the password in the mounted configuration file. To use the **Environment variable** option shown below, first [pass the secret to the container](/oss/varne/configuration/index#keep-secrets-out-of-the-file).
+  </Step>
+  <Step title="Sync the data">
+    On **Integrations**, find **Server** and click **Sync**. Before the first sync, **Last synced** shows **Never**. Varne requests the last 30 days by default.
 
-  <Step title="Read the dashboard">
-    Open **Dashboard**. Varne recognises the applications behind your containers and compares their cost with the subscriptions they replace. See [Self-hosted costs](/oss/varne/self-hosted/index).
+    ![Saved Server source with Last synced set to Never and a Sync button in its row.](/images/oss/varne/first-sync.png)
   </Step>
 </Steps>
 
-## What next
+To configure the same source in a file, see the [YAML example](/oss/varne/configuration/index#the-file).
 
-- Learn how the cost is split: [Docker source](/oss/varne/sources/docker).
-- Learn how the file works: [Configuration](/oss/varne/configuration/index).
-- See which other sources are on the way: [Sources](/oss/varne/sources/index).
+## Sync and check the result
+
+<Steps>
+  <Step title="Check your application costs">
+    Once **Last synced** shows a timestamp, open **Dashboard**, select **Homelab**, and find your application in the cost table. If the dashboard was already open before the sync, click **Sync now** there.
+  </Step>
+</Steps>
+
+[Read your dashboard](/oss/varne/guides/dashboard) to interpret the monthly comparison. If the sync fails, use the [error message to diagnose it](/oss/varne/troubleshooting).

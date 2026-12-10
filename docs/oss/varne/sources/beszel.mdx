@@ -1,5 +1,5 @@
 ---
-title: "Connect Beszel"
+title: "Beszel"
 description: "Give the Docker source a Beszel hub to read container usage from: what Varne needs, how to point it at the hub, and how to check the connection."
 ---
 
@@ -52,10 +52,10 @@ The address has to work from inside the Varne container, which is not always the
 | Authentication error | Wrong `email` or `password` |
 | Connection error | `url` is not reachable from the Varne container |
 | No containers | The hub has no Docker data for the machine yet |
-| Everything is **Idle** | Beszel has no usage for the period. Sync again after the agent has reported |
+| Everything is **Idle** | Check that the agent reported both system capacity and container measurements for the same hours |
 
 ## How much history you get
 
-Varne reads the usage the hub has stored. A sync fetches the last `lookback_days` days (30 by default), but the hub can only return what its agents reported. A machine you added to Beszel yesterday has one day of history. Hours without data count as **Idle**.
+Varne reads the usage the hub has stored. A sync fetches the last `lookback_days` days (30 by default), but the hub can only return what its agents reported. A machine you added to Beszel yesterday has one day of history. Varne starts charging at the first observed hour in that window. Later gaps count as **Idle**.
 
 See [Docker](/oss/varne/sources/docker#how-the-cost-is-split) for how that usage becomes cost per container.

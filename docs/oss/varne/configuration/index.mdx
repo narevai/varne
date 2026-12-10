@@ -1,11 +1,57 @@
 ---
 title: "Configuration"
+sidebarTitle: "Stacks and sources"
 description: "Describe your stacks and sources in one YAML file, edit it as text or in the form on Integrations, and keep API tokens out of the file."
 ---
 
 Varne reads one file, `config/varne.yaml` (or the path in `CONFIG_PATH`). It lists your **stacks** and their **sources**. You can edit it as text, or with the form on **Integrations**.
 
+## How stacks, sources, and containers fit together
+
+Varne can track many stacks. Here, **Homelab** is expanded to show its sources. Each stack totals the costs of its own sources.
+
+```mermaid
+flowchart TB
+    accTitle: Varne stacks and the sources in Homelab
+    accDescr: Varne has several stacks. Only Homelab is shown in detail, with a Docker source and planned Proxmox, Kubernetes, SaaS and Claude sources.
+    varne["Varne"] --> home["Homelab stack"]
+    varne --> next["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    varne --> another["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    home --> docker["Docker"]
+    home --> proxmox["Proxmox<br/>Planned"]
+    home --> k8s["Kubernetes (K8s)<br/>Planned"]
+    home --> saas["SaaS<br/>Planned"]
+    home --> claude["Claude<br/>Planned"]
+    classDef placeholder fill:transparent,stroke-dasharray:2 4
+    class next,another placeholder
+    classDef available stroke:#16a34a,stroke-width:3px
+    class varne,home,docker available
+```
+
+### Docker
+
+The **cost** component prices the machine. The **usage** component measures how much of it each container used. Varne combines the two to calculate a cost for each container on the host.
+
+```mermaid
+flowchart LR
+    accTitle: Docker
+    accDescr: Cost comes from an hourly rental rate or owned hardware with optional electricity. Beszel supplies usage today. Grafana, netstat and Google Analytics are planned usage inputs.
+    docker["Docker"] --> cost["Cost"]
+    docker --> usage["Usage"]
+    cost -->|rented| rent["Hourly rate"]
+    cost -->|owned| hardware["Hardware amortization"]
+    hardware --- power["Optional electricity cost"]
+    usage --> beszel["Beszel"]
+    usage --> grafana["Grafana<br/>Planned"]
+    usage --> netstat["netstat<br/>Planned"]
+    usage --> analytics["Google Analytics<br/>Planned"]
+```
+
+The YAML below configures a rented machine at **$0.05 per hour** with **Beszel** as its usage provider. On sync, Beszel supplies CPU and memory measurements for containers such as `immich-server`, `redis`, and `postgres`.
+
 ## The file
+
+Paste this example into the **YAML** tab on **Integrations** and click **Save**, or write it to the mounted configuration file. Replace the sample email and URL. The service name `beszel` requires a shared Docker network. Pass `BESZEL_PASSWORD` to Varne as shown under [Keep secrets out of the file](#keep-secrets-out-of-the-file).
 
 ```yaml config/varne.yaml
 stacks:
@@ -32,10 +78,10 @@ stacks:
 | `type` | source | One of `docker`, `vercel`, `anthropic`, `openai`, `umami` |
 | `lookback_days` | source | How many days of history each pull fetches. From 1 to 365, default 30 |
 
-The other fields depend on the type. Each [source](/oss/varne/sources/index) page lists its fields, and the [reference](/oss/varne/configuration/reference) lists all of them.
+Docker is the source available for setup and sync in v1. The schema also recognises the provider types in development. The other fields depend on the type. Each page in **Sources** lists the fields for its integration, and the [reference](/oss/varne/configuration/reference) lists all of them.
 
 <Warning>
-  Do not change an `id` after you synced data. Varne stores data under the stack and source ids, so a new id starts an empty history and leaves the old data behind. You can remove the old data on the **Dashboard**.
+  Do not change an `id` after you synced data. Varne stores data under the stack and source ids, so a new id starts an empty history and leaves the old data behind. For a removed source, see [Delete stored source data](/oss/varne/guides/dashboard#remove-the-data-of-a-source).
 </Warning>
 
 ## Edit on the Integrations page
@@ -43,7 +89,13 @@ The other fields depend on the type. Each [source](/oss/varne/sources/index) pag
 The editor at the bottom of **Integrations** has two tabs.
 
 - **YAML** is a text editor for the file. **Save** checks the file and writes it only if it is valid. **Reset** brings back the saved text.
-- **Form** is the same configuration as fields. Add stacks and sources, pick a source type from the menu, and fill in the fields. Varne suggests an id from the name for new items.
+- **Form** is the same configuration as fields. Add stacks and sources, expand the new Docker source, and fill in its fields. Varne suggests an id from the name for new items.
+
+![New Homelab stack with its generated ID and Add source button.](/images/oss/varne/stack-form.png)
+
+Open **YAML** to inspect what Varne will save. Here the rented server references an environment variable for its Beszel password.
+
+![Configuration editor showing the saved Server source and password_env setting.](/images/oss/varne/yaml-editor.png)
 
 Things to know about the form:
 
@@ -60,7 +112,6 @@ Both tabs check the configuration before writing, and show the first error. A fi
 Every secret accepts two forms. Use exactly one of them. The Docker source takes the Beszel password as `password` or `password_env`:
 
 ```yaml
-password: my-beszel-password   # the secret itself, stored in the file
 password_env: BESZEL_PASSWORD  # the name of an environment variable
 ```
 
@@ -79,6 +130,6 @@ If the variable is not set, the pull fails with `Environment variable 'BESZEL_PA
 
 - **Save** writes the file, loads it straight away, and reloads the page.
 - Editing the file outside Varne works too. Varne reads the file again each time you open the **Dashboard** or **Integrations**.
-- Changes to the environment variables of the container need a restart of the container.
+- To change an environment variable passed by Docker, recreate the container with its updated environment and the same mounted folders.
 
-When you remove a source from the configuration, its stored data stays in the database. **Integrations** lists it greyed out as **Not in the configuration**, and you can delete its data there. See [Dashboard and integrations](/oss/varne/guides/dashboard).
+When you remove a source from the configuration, its stored data stays in the database. **Integrations** lists it greyed out as **Not in the configuration**, and you can delete its data there. See [Read your dashboard](/oss/varne/guides/dashboard).

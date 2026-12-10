@@ -1,0 +1,51 @@
+---
+title: "Environment variables"
+description: "Check Varne’s runtime settings and defaults, see what its startup event contains, and turn telemetry off."
+---
+
+Set these variables in the Varne process environment or in a `.env` file in its working directory. Process environment values take precedence. Restart Varne to apply changes. With Docker Compose, set the values under the Varne service’s `environment` or `env_file`, then run `docker compose up -d` to recreate the container.
+
+## Telemetry
+
+By default, Varne sends one `server_start_v1` event to Umami each time the server starts. To turn it off, set `ENABLE_TELEMETRY=false`. In an existing Compose file, add the setting under your Varne service:
+
+```yaml compose.yaml
+services:
+  varne:
+    environment:
+      ENABLE_TELEMETRY: "false"
+```
+
+The event reports the API version, environment, and whether demo mode is active. When available, it includes a random installation ID stored in `.instance_id_v1` beside the database so repeat starts can be recognized. Stack names, source data, costs, and credentials are excluded. The receiving service can see the request’s IP address.
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `ENABLE_TELEMETRY` | `true` | Enables the startup event. Varne skips it when `ENVIRONMENT=development` or the website ID is empty. |
+| `UMAMI_HOST` | `https://cloud.umami.is` | Base URL of the Umami server that receives the event at `/api/send`. |
+| `UMAMI_WEBSITE_ID` | `845ce56d-b618-400b-8e4b-b40353659bb6` | Umami website that receives the event. Set this along with `UMAMI_HOST` to use your own instance. |
+
+## Server and storage
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `HOST` | `0.0.0.0` | Address the server listens on. |
+| `PORT` | `8000` | Port the server listens on. |
+| `DATABASE_PATH` | `./data/app.duckdb` | Path to the DuckDB database. |
+| `CONFIG_PATH` | `./config/varne.yaml` | Path to the YAML file that defines stacks and sources. |
+| `ENVIRONMENT` | `production` | Environment label in the health response. Set to `development` to enable the Components page and skip telemetry. |
+| `LOG_LEVEL` | `INFO` | Minimum level for log output, for example `DEBUG`, `INFO`, or `WARNING`. |
+| `DEBUG` | `false` | Enables auto-reload and playback of recorded HTTP requests for development. |
+| `DEMO_MODE` | `false` | Loads a sample stack and resets `demo.duckdb` and `demo.yaml` in the configured data and configuration directories on startup. See [Demo mode](/oss/varne/getting-started/deployment#demo-mode). |
+| `STATIC_PATH` | The installed package’s `varne/ui/static` directory | Directory containing UI assets, including `theme.css` and `favicon.svg`. |
+
+## API metadata
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `API_VERSION` | `1.0.0` | Version shown in the UI, the health response, and the startup event. |
+| `API_TITLE` | `Varne` | Accepted by the settings loader. Changing it currently has no effect. |
+| `API_DESCRIPTION` | `Varne API` | Accepted by the settings loader. Changing it currently has no effect. |
+
+## Source credentials
+
+You choose the environment variable names for source credentials in YAML. For example, `password_env: BESZEL_PASSWORD` tells Varne to read the Beszel password from the process environment when it pulls data. Pass these variables to the process or container. Sources with API tokens use `api_token_env` the same way. See [Keep secrets out of the file](/oss/varne/configuration/index#keep-secrets-out-of-the-file).

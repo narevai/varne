@@ -1,0 +1,22 @@
+---
+title: "Architecture"
+description: "Follow a Docker source from the Beszel agent on a host to the cost history in Varne’s dashboard."
+---
+
+Beszel collects measurements, Varne stores them, and the dashboard reads the stored results. A **stack** groups the sources you want to view together. Each Docker source pairs a Beszel hub connection with the price you enter for the machine.
+
+## Collect measurements
+
+A Beszel agent on each monitored host reports machine capacity and container usage to the hub. Varne reads that history from the hub when you sync. The hub needs to be reachable from the Varne container. See [Connect Beszel](/oss/varne/sources/beszel) for network and credential settings.
+
+## Sync into DuckDB
+
+On **Integrations**, choose **Sync** for one source or **Sync all** for a stack. Syncs run on demand. For each Docker source, Varne reads system names, records the configured hourly rates, and requests measurements for the last `lookback_days` days (30 by default). If one source fails, Integrations shows its error and the sync continues with the remaining sources.
+
+Varne keeps the raw responses in its local DuckDB database. It also writes hourly usage records and billing records tagged with the stack, source, and extraction time. Container billing records carry the image name so Varne can identify the application later.
+
+## Read the stored results
+
+When you select a stack, the dashboard reads the latest extraction for each source and day. Overlapping syncs can refresh a day’s figures without counting that day twice. Varne groups container costs by application for the charts and looks up hosted alternatives in its catalog for the monthly comparison.
+
+For the rules behind the amounts, see [Methodology](/oss/varne/methodology).

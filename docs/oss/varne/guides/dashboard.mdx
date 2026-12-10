@@ -1,52 +1,36 @@
 ---
-title: "Dashboard and integrations"
-description: "Sync your sources, read the cost statement and the charts, and remove the data of sources you no longer use."
+title: "Read your dashboard"
+description: "Follow one application from its monthly cost comparison to the daily usage that contributes to it."
 ---
 
-The menu on the left leads to **Dashboard**, **Integrations**, and the documentation. **Integrations** is where you set up and sync sources. **Dashboard** is where you read what they cost.
+Choose a stack at the top of **Dashboard**. The totals cover that stack's machines and applications. The screenshots follow the TrueNAS stack shown in the [introduction](/oss/varne/index). To try the controls with sample data, open the [public demo](https://demo.varne.dev).
 
-## Pick a stack
+## Read the monthly comparison
 
-The selector at the top of both pages lists the stacks of your configuration, and everything below shows the selected stack. Without a stack, **Integrations** asks you to add one in the editor at the bottom of the page.
+Under **Homelab profitability**, **Cost of hosted alternatives** adds up the monthly catalog prices of the services your apps could replace. Each hosted service counts once. **Cost of self-hosting** includes the whole machine, including the portion left idle. Hover over a bar segment to identify it.
+
+![Application comparison rows showing Immich alongside iCloud+ 2 TB, with self-hosted cost, hosted cost, and cost difference.](/images/oss/varne/comparison.png)
+
+In this snapshot, **Immich** accounts for **$2.34** of the machine's estimated monthly cost. Its catalog match, **iCloud+ 2 TB**, costs **$9.99** per month. Subtracting $2.34 gives the **$7.65 cost difference** shown in the row. If you would keep paying for iCloud anyway, that difference is still a price comparison, but it doesn't reduce your bill.
+
+Grafana and Prometheus both match Grafana Cloud Pro. Varne counts its $19 subscription once, which is why the Grafana row says **Shared with Prometheus**.
+
+Varne scales observed costs to a 730-hour month. For the calculation, including how shared alternatives and idle capacity affect the total, see [Methodology](/oss/varne/methodology#estimate-a-monthly-cost).
+
+## Read the daily charts
+
+![Two daily charts for the TrueNAS machine, with application costs stacked by app and idle costs plotted separately.](/images/oss/varne/daily-costs.png)
+
+Below the table, each Docker source has its own charts. **Cost per application (USD)** splits each day's allocated cost by application. **Idle (USD)** shows the part of the same day's machine cost left over after allocation. Hover over a segment to see its date, application, and cost. The totals above the charts cover the displayed period.
+
+Open the full-size charts to inspect [daily application costs](/images/oss/varne/application-history.png) or [daily idle costs](/images/oss/varne/idle-history.png).
 
 ## Sync your sources
 
-The **Integrations** page lists every source of the stack, with its type and when it was last synced:
+![Docker source on Integrations showing a UTC timestamp after a sync.](/images/oss/varne/synced-source.png)
 
-| Last synced | Meaning |
-| --- | --- |
-| A date, in UTC | When the source left something in the database last |
-| **Never** | Nothing is stored for it |
-| **Not in the configuration** (in the type column) | Data is stored, but the source is no longer in the configuration |
-
-- Click **Sync** in a row to sync that source.
-- Click **Sync all** to sync every source of the stack, one after another.
-
-A sync fetches the source's metadata and its data together, for the last `lookback_days` days. See [Sources](/oss/varne/sources/index#what-a-sync-does). When it finishes, the table refreshes with the new date. If a source fails, you get a message with the reason, and the other sources carry on.
-
-## Edit the configuration
-
-Below the table is the editor of the configuration, with a **Form** tab and a **YAML** tab. See [Configuration](/oss/varne/configuration/index#edit-on-the-integrations-page). Saving reloads the page, so new stacks and sources show up right away.
-
-## Read the dashboard
-
-The **Dashboard** shows the selected stack:
-
-- **Homelab profitability**: two bars on one scale, what the subscriptions your applications replace would cost, and what your machine costs. Hover a segment to see what it is.
-- A table with each application, what it costs to run, the subscription it replaces, and the difference. See [Self-hosted costs](/oss/varne/self-hosted/index).
-- For each [Docker source](/oss/varne/sources/docker), the **cost per application per day** and the **idle capacity** per day, side by side.
-
-Without synced data, the page asks you to sync a Docker source on **Integrations**.
+On **Integrations**, click **Sync** beside one source or **Sync all** for the selected stack. **Last synced** shows the newest extraction time in the source's stored records. **Never** means there are no records yet. For a configured stack with no Docker cost data, **Dashboard → Sync now** also starts a sync.
 
 ## Remove the data of a source
 
-When you remove a source from the configuration, its data stays in the database. It appears on **Integrations** greyed out, with **Not in the configuration** and a trash button instead of **Sync**.
-
-1. Click the trash button.
-2. Confirm. Varne deletes everything it stored for that source: the raw responses, the metadata, the costs, and the usage.
-
-<Warning>
-  Deleting is permanent. The data of other sources is not touched. If you only renamed or re-added a source, sync it again instead of deleting.
-</Warning>
-
-Data of a whole stack that you removed from the configuration cannot be removed in the interface, because the stack selector lists only configured stacks.
+Removing a source from the configuration leaves its history in the database. On **Integrations**, select the original stack and find the grey **Not in the configuration** row. Click its trash button and confirm to permanently delete that source's raw responses, metadata, costs, and usage. The table requires at least one configured Docker source in the stack. If you removed its last source, restore a Docker source with a different ID to see the orphaned row.
