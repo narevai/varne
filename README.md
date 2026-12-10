@@ -4,13 +4,15 @@
 [![Latest tag](https://img.shields.io/github/v/tag/narevai/varne?label=latest)](https://github.com/narevai/varne/tags)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 
-[![Varne dashboard cost overview beside the per-app hosted plan comparison](docs/images/oss/varne/dashboard-and-comparison.png)](docs/images/oss/varne/dashboard-and-comparison.png)
+[![Varne dashboard showing monthly hosting costs](docs/images/oss/varne/dashboard.png)](docs/images/oss/varne/dashboard.png)
 
 Varne shows what each app on your Docker host costs to run. It combines your machine’s cost with container usage from Beszel and compares the monthly estimate with hosted subscriptions.
 
 In this sample stack, Immich accounts for **$2.34/month** of the machine’s cost. The catalog lists iCloud+ 2 TB at **$9.99/month**. The **$7.65** difference becomes savings if running Immich lets you cancel that plan. [Read the dashboard](docs/oss/varne/guides/dashboard.mdx)
 
-[Explore the live demo](https://demo.varne.dev) · [Getting started](#getting-started) · [Documentation](https://www.narev.ai/docs/varne/)
+- [Explore the live demo](https://demo.varne.dev)
+- [Getting started](#getting-started)
+- [Documentation](https://www.narev.ai/docs/varne/)
 
 ## DevLog
 
@@ -78,9 +80,29 @@ Open [localhost:8000](http://localhost:8000). Choose **Open Integrations**, add 
 
 ## Screenshots
 
-| Application costs by day | Idle capacity by day |
-| --- | --- |
-| [![Stacked chart of daily costs broken down by application](docs/images/oss/varne/application-history.png)](docs/images/oss/varne/application-history.png) | [![Daily cost of unused machine capacity](docs/images/oss/varne/idle-history.png)](docs/images/oss/varne/idle-history.png) |
+### Monthly machine costs
+
+[![Monthly self-hosting estimate split into hardware and electricity costs](docs/images/oss/varne/machine-cost-breakdown.png)](docs/images/oss/varne/machine-cost-breakdown.png)
+
+### Hosted plans in the estimate
+
+[![Hosted subscriptions included in the monthly cost comparison](docs/images/oss/varne/hosted-plans.png)](docs/images/oss/varne/hosted-plans.png)
+
+### Self-hosted and hosted costs by application
+
+[![Per-application cost comparison with hosted plans](docs/images/oss/varne/comparison.png)](docs/images/oss/varne/comparison.png)
+
+### Application costs by day
+
+[![Stacked chart of daily costs broken down by application](docs/images/oss/varne/application-history.png)](docs/images/oss/varne/application-history.png)
+
+### Idle capacity by day
+
+[![Daily cost of unused machine capacity](docs/images/oss/varne/idle-history.png)](docs/images/oss/varne/idle-history.png)
+
+### Hardware and electricity inputs
+
+[![Docker source settings for machine price, amortization period, power draw, and electricity rate](docs/images/oss/varne/owned-machine.png)](docs/images/oss/varne/owned-machine.png)
 
 ## Features
 
@@ -91,7 +113,7 @@ Open [localhost:8000](http://localhost:8000). Choose **Open Integrations**, add 
 ## Architecture
 
 - **Beszel** collects machine and container usage. An agent on your Docker host reports to your Beszel hub.
-- **Varne** reads that history from the hub when you sync, applies the machine cost you enter, and stores the results in a local DuckDB database. The dashboard reads from that database. [Architecture](docs/oss/varne/architecture.mdx) · [Cost methodology](docs/oss/varne/methodology.mdx)
+- **Varne** reads that history from the hub when you sync, applies the machine cost you enter, and stores the results in a local DuckDB database. The dashboard reads from that database. See [Architecture](docs/oss/varne/architecture.mdx) and [Cost methodology](docs/oss/varne/methodology.mdx).
 
 ## Demo mode
 
@@ -103,7 +125,8 @@ docker run -p 127.0.0.1:8000:8000 -e DEMO_MODE=true ghcr.io/narevai/varne:latest
 
 ## Help and contributions
 
-[Report a bug or request an application](https://github.com/narevai/varne/issues/new/choose) · [Contributor guide](CONTRIBUTING.md)
+- [Report a bug or request an application](https://github.com/narevai/varne/issues/new/choose)
+- [Contributor guide](CONTRIBUTING.md)
 
 ## License
 
