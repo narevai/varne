@@ -6,6 +6,8 @@
 
 [![Varne dashboard showing monthly hosting costs](docs/images/oss/varne/dashboard.png)](docs/images/oss/varne/dashboard.png)
 
+[![Per-application cost comparison with hosted plans](docs/images/oss/varne/comparison.png)](docs/images/oss/varne/comparison.png)
+
 Varne shows what each app on your Docker host costs to run. It combines your machine’s cost with container usage from Beszel and compares the monthly estimate with hosted subscriptions.
 
 In this sample stack, Immich accounts for **$2.34/month** of the machine’s cost. The catalog lists iCloud+ 2 TB at **$9.99/month**. The **$7.65** difference becomes savings if running Immich lets you cancel that plan. [Read the dashboard](docs/oss/varne/guides/dashboard.mdx)
