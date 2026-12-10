@@ -1,81 +1,23 @@
 ---
-title: "What your self-hosting costs"
-sidebarTitle: "Introduction"
-description: "Free, open source, self-hosted. See what each container on your machines costs, which applications they are, and what self-hosting saves you compared to paid subscriptions."
+title: "What does your homelab cost?"
+sidebarTitle: "Overview"
+icon: "compass"
+description: "See how much of your Docker host each application uses and compare its monthly cost with a hosted subscription."
 ---
 
-**See what every container on your machines costs, which applications they are, and what self-hosting saves you.**
+Varne takes the cost of your machine and uses CPU and memory measurements from Beszel to divide it among your Docker containers. The dashboard groups those costs by application and shows how much you spent on unused capacity.
 
-You tell Varne what a machine costs and connect a [Beszel](https://beszel.dev) hub. Varne splits the cost across your Docker containers, recognises the applications, and compares them with the subscriptions they replace.
+![TrueNAS dashboard showing monthly totals for hosted alternatives and self-hosting above the application breakdown.](/images/oss/varne/dashboard.png)
 
-<Info>
-  This page documents **Varne v1**. Varne 0.x is end-of-life and no longer maintained; upgrade to v1. The archived [Varne v0 documentation](/oss/varne/v0/index) is kept for reference. The two versions use different configuration, images, and screens.
-</Info>
-
-```mermaid
-flowchart LR
-    A["Your machine<br/>and its containers"] --> B["Beszel hub<br/>CPU and memory"]
-    B --> C["Varne<br/>cost per container"]
-    D["What the machine costs<br/>hourly, or price and power"] --> C
-    C --> E["Dashboard<br/>cost per application<br/>and return on investment"]
-```
-
-## Get started
+The TrueNAS stack shown here runs 53 applications. Its estimated monthly cost is **\$48.74**, including **\$33.41 for hardware** and **\$15.33 for electricity**. The hosted plans Varne matches to its applications add up to **\$155.46 per month**. That comparison uses catalog prices. Your own savings depend on which subscriptions you would actually buy.
 
 <CardGroup cols={2}>
-  <Card title="Quickstart" icon="rocket" href="/oss/varne/getting-started/quickstart">
-    Run Varne, connect Beszel, and see what your containers cost in a few minutes.
+  <Card title="Explore the demo" icon="chart-bar" href="https://demo.varne.dev">
+    Inspect a populated dashboard without connecting a machine.
   </Card>
-  <Card title="Docker source" icon="docker" href="/oss/varne/sources/docker">
-    How the cost of a machine is built and split across its containers.
-  </Card>
-</CardGroup>
-
-## What Varne does
-
-<CardGroup cols={2}>
-  <Card title="Cost per container" icon="server" href="/oss/varne/sources/docker">
-    Describe a server by its hourly rate, or by its price, lifetime, and power use. What no container used is charged to **Idle**.
-  </Card>
-  <Card title="Self-hosting return" icon="piggy-bank" href="/oss/varne/self-hosted/index">
-    Varne recognises the applications behind your containers and compares their cost with the subscriptions they replace.
-  </Card>
-  <Card title="Usage from Beszel" icon="gauge" href="/oss/varne/sources/beszel">
-    Container CPU and memory come from your own Beszel hub. Varne only reads from it.
-  </Card>
-  <Card title="Yours to keep" icon="lock" href="/oss/varne/getting-started/deployment">
-    Everything Varne pulls is stored in one DuckDB file on your own machine, next to your configuration.
+  <Card title="Run Varne locally" icon="docker" href="/oss/varne/getting-started/quickstart">
+    Start Varne, connect your Docker host, and see your first application costs.
   </Card>
 </CardGroup>
 
-## How it works
-
-<Steps>
-  <Step title="Configure">
-    List your stacks and sources in `config/varne.yaml`, or fill in the form on **Integrations**.
-  </Step>
-  <Step title="Sync">
-    On **Integrations**, sync a source. Varne reads the container usage from Beszel and turns it into cost per container.
-  </Step>
-  <Step title="Read">
-    The **Dashboard** shows the cost per application and compares your machines with the subscriptions they replace.
-  </Step>
-</Steps>
-
-A **stack** groups the sources of one product or one place. A **source** is one connection, such as a Docker host. Billing sources such as Vercel, Anthropic, OpenAI, and Umami are in development. See [Sources](/oss/varne/sources/index).
-
-## Keep exploring
-
-<CardGroup cols={3}>
-  <Card title="Configuration" icon="gear" href="/oss/varne/configuration/index">
-    The YAML file and the form on **Integrations**.
-  </Card>
-  <Card title="Deploy with Docker" icon="cube" href="/oss/varne/getting-started/deployment">
-    Volumes, environment variables, and keeping Varne private.
-  </Card>
-  <Card title="Troubleshooting" icon="life-ring" href="/oss/varne/troubleshooting">
-    Fixes for the problems people meet first.
-  </Card>
-</CardGroup>
-
-Varne is licensed under the [GNU Affero General Public License v3.0](https://github.com/narevai/varne/blob/main/LICENSE). The source is on [GitHub](https://github.com/narevai/varne).
+These guides cover Varne v1. For a 0.x installation, use the [archived v0 documentation](/oss/varne/v0/index).

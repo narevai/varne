@@ -17,36 +17,40 @@
             "group": "narevai/varne",
             "icon": "docker",
             "pages": [
+              "oss/varne/index",
+              "oss/varne/getting-started/quickstart",
               {
-                "group": "Overview",
+                "group": "Hosting costs",
                 "pages": [
-                  "oss/varne/index"
+                  "oss/varne/methodology",
+                  "oss/varne/self-hosted/supported-apps",
+                  "oss/varne/architecture"
                 ],
-                "icon": "compass"
+                "icon": "docker"
               },
               {
-                "group": "Getting started",
-                "pages": [
-                  "oss/varne/getting-started/quickstart",
-                  "oss/varne/getting-started/deployment"
-                ],
-                "icon": "rocket"
-              },
-              {
-                "group": "Docker and self-hosting",
+                "group": "Sources",
+                "icon": "plug",
                 "pages": [
                   "oss/varne/sources/docker",
                   "oss/varne/sources/beszel",
-                  "oss/varne/self-hosted/index",
-                  "oss/varne/self-hosted/supported-apps"
-                ],
-                "icon": "docker"
+                  {
+                    "group": "In development",
+                    "pages": [
+                      "oss/varne/sources/vercel",
+                      "oss/varne/sources/anthropic",
+                      "oss/varne/sources/openai",
+                      "oss/varne/sources/umami"
+                    ]
+                  }
+                ]
               },
               {
                 "group": "Configuration",
                 "pages": [
                   "oss/varne/configuration/index",
-                  "oss/varne/configuration/reference"
+                  "oss/varne/configuration/reference",
+                  "oss/varne/configuration/environment-variables"
                 ],
                 "icon": "gear"
               },
@@ -54,21 +58,12 @@
                 "group": "Guides",
                 "pages": [
                   "oss/varne/guides/dashboard",
+                  "oss/varne/getting-started/deployment",
                   "oss/varne/troubleshooting"
                 ],
                 "icon": "book-open"
               },
-              {
-                "group": "In development",
-                "pages": [
-                  "oss/varne/sources/index",
-                  "oss/varne/sources/vercel",
-                  "oss/varne/sources/anthropic",
-                  "oss/varne/sources/openai",
-                  "oss/varne/sources/umami"
-                ],
-                "icon": "plug"
-              },
+              "oss/varne/contributing",
               {
                 "group": "v0",
                 "pages": [
@@ -116,5 +111,23 @@
     "socials": {
       "github": "https://github.com/narevai/varne"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/oss/varne/sources",
+      "destination": "/oss/varne/architecture"
+    },
+    {
+      "source": "/oss/varne/sources/index",
+      "destination": "/oss/varne/architecture"
+    },
+    {
+      "source": "/oss/varne/self-hosted",
+      "destination": "/oss/varne/methodology"
+    },
+    {
+      "source": "/oss/varne/self-hosted/index",
+      "destination": "/oss/varne/methodology"
+    }
+  ]
 }

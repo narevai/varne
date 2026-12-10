@@ -10,10 +10,10 @@ Varne ships as one container. It needs two folders that outlive the container: o
 ```bash
 docker run -d \
   --name varne \
-  -p 8000:8000 \
-  -v $(pwd)/data:/app/data \
-  -v $(pwd)/config:/app/config \
-  ghcr.io/narevai/varne:nightly
+  -p 127.0.0.1:8000:8000 \
+  -v "$PWD/data:/app/data" \
+  -v "$PWD/config:/app/config" \
+  ghcr.io/narevai/varne:latest
 ```
 
 ## Run with Docker Compose
@@ -21,15 +21,13 @@ docker run -d \
 ```yaml compose.yaml
 services:
   varne:
-    image: ghcr.io/narevai/varne:nightly
+    image: ghcr.io/narevai/varne:latest
     container_name: varne
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./data:/app/data
       - ./config:/app/config
-    environment:
-      BESZEL_PASSWORD: ${BESZEL_PASSWORD}
     restart: unless-stopped
 ```
 
@@ -37,9 +35,7 @@ services:
 docker compose up -d
 ```
 
-<Note>
-  Varne v1 is in pre-release. The `nightly` tag follows development. The `latest` tag moves to v1 only after the first stable v1 release, so do not rely on it yet. After that, pin a version tag such as `1.0.0` in production.
-</Note>
+Open [localhost:8000](http://localhost:8000). On first start, Varne creates an empty configuration in the mounted folder.
 
 ## What lives where
 
@@ -50,31 +46,15 @@ docker compose up -d
 
 If you do not mount `/app/config`, Varne creates a new empty configuration each time you recreate the container.
 
-The database holds raw provider responses and the rows built from them. Syncing again replaces a day's rows with the newest sync, so you can sync as often as you like.
+The database holds raw provider responses and the rows built from them. For a day with repeated syncs, the dashboard reads the newest extraction.
 
 ## Environment variables
 
-Varne reads these variables, or the same names from a `.env` file in its working directory.
-
-| Variable | Default | What it does |
-| --- | --- | --- |
-| `HOST` | `0.0.0.0` | Address the server listens on |
-| `PORT` | `8000` | Port the server listens on |
-| `DATABASE_PATH` | `./data/app.duckdb` | Where the database file is |
-| `CONFIG_PATH` | `./config/varne.yaml` | Where the configuration file is |
-| `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
-| `ENVIRONMENT` | `production` | Set to `development` to show an extra **Components** page |
-| `DEBUG` | `false` | Developer mode with auto reload. Leave it off |
-| `ENABLE_TELEMETRY` | `true` | Set to `false` to send no anonymous start event. See [Telemetry](#telemetry) |
-| `DEMO_MODE` | `false` | Set to `true` to run a sample stack on a database of its own. See [Demo mode](#demo-mode) |
-
-Secrets such as API tokens are not Varne settings. Put them in environment variables of your own and reference them from the configuration with `api_token_env` or `password_env`. See [Configuration](/oss/varne/configuration/index#keep-secrets-out-of-the-file).
+See [Environment variables](/oss/varne/configuration/environment-variables) for the full list of runtime settings, defaults, and Compose instructions.
 
 ## Telemetry
 
-When Varne starts, it sends one anonymous event so that we know how many Varnes run. It holds the Varne version, the environment, whether it is a demo, and a random id that stays next to your database. It holds nothing about your stacks, your sources, your costs, or your keys. As with any request, the receiving service sees the address the request comes from. It is sent to [Umami](https://umami.is), under its own name and page for Varne 1, so it is not mixed up with the event of Varne 0.
-
-Nothing is sent when you run with `ENVIRONMENT=development`. To turn it off, set `ENABLE_TELEMETRY=false`.
+Varne sends one startup event by default. Set `ENABLE_TELEMETRY=false` to turn it off. See [Telemetry](/oss/varne/configuration/environment-variables#telemetry) for the event fields and destination.
 
 ## Demo mode
 
