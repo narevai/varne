@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- Retire Varne v0: the `0.x` branch no longer gets maintenance, CI builds or Renovate updates. Its documentation is archived under the "v0" group in the docs.
+
 ## [1.0.0] - 2026-11-25
 
 First stable release.
