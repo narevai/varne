@@ -1,32 +1,34 @@
 from collections import defaultdict
+from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import cast
+from typing import Final
 
 import pandas as pd
 from nicegui import run, ui
 
-from varne.analytics.comparison import get_container_costs_per_day
+from varne.analytics.comparison import (
+    DailyContainerCostRow,
+    get_container_cost_per_day_rows,
+)
 from varne.catalog.comparison import application_of, image_of
 from varne.config import SourceId, StackId
-from varne.db.lock import serialized
 from varne.db.types import DatabaseBackend
-from varne.providers.docker.allocation import IDLE
 from varne.ui.components.bar_chart import bar_chart
 
+IDLE_LABEL: Final = "Idle"
 
-def cost_per_application(
-    costs: list[tuple[datetime, str, str, Decimal]],
-) -> pd.DataFrame:
-    """Daily cost of every application, from `(day, container, tags, cost)`.
 
-    What no container used is its own series, `Idle`.
-    """
-    totals: dict[tuple[datetime, str], Decimal] = defaultdict(Decimal)
+@dataclass(frozen=True)
+class ApplicationCosts:
+    # `day`, `application` and `cost`, a row for each application on each day.
+    applications: pd.DataFrame
+    # The same columns, for what no container used.
+    idle: pd.DataFrame
 
-    for day, name, tags, cost in costs:
-        totals[day, application_of(name, image_of(tags))] += cost
 
+def frame(totals: dict[tuple[datetime, str], Decimal]) -> pd.DataFrame:
     return pd.DataFrame(
         {
             "day": [day for day, _ in totals],
@@ -36,56 +38,52 @@ def cost_per_application(
     )
 
 
-@serialized
-def get_application_cost_rows(
-    db: DatabaseBackend, stack_id: StackId, source_id: SourceId
-) -> pd.DataFrame:
-    df = get_container_costs_per_day(db, stack_id, source_id).to_pandas()
+def cost_per_application(rows: Sequence[DailyContainerCostRow]) -> ApplicationCosts:
+    """Daily cost of every application, and apart from it what no container used."""
+    applications: dict[tuple[datetime, str], Decimal] = defaultdict(Decimal)
+    idle: dict[tuple[datetime, str], Decimal] = defaultdict(Decimal)
 
+    for row in rows:
+        if row.service_name is None:
+            idle[row.day, IDLE_LABEL] += row.cost
+        else:
+            applications[row.day, application_of(image_of(row.tags))] += row.cost
+
+    return ApplicationCosts(frame(applications), frame(idle))
+
+
+def get_application_costs(
+    db: DatabaseBackend, stack_id: StackId, source_id: SourceId
+) -> ApplicationCosts:
     return cost_per_application(
-        list(
-            zip(
-                cast(list[datetime], df["day"].tolist()),
-                cast(list[str], df["service_name"].tolist()),
-                cast(list[str], df["tags"].tolist()),
-                [
-                    Decimal(str(cost))
-                    for cost in cast(list[object], df["cost"].tolist())
-                ],
-                strict=True,
-            )
-        )
+        get_container_cost_per_day_rows(db, stack_id, source_id)
     )
 
 
 async def application_costs(
     db: DatabaseBackend, stack_id: StackId, source_id: SourceId
 ) -> None:
-    df = await run.io_bound(get_application_cost_rows, db, stack_id, source_id)
+    costs = await run.io_bound(get_application_costs, db, stack_id, source_id)
 
-    if df.empty:
+    if costs.applications.empty and costs.idle.empty:
         ui.label("No cost data available")
         return
 
-    is_idle = cast(pd.Series, df["application"] == IDLE)
-    applications = cast(pd.DataFrame, df[~is_idle])
-    idle = cast(pd.DataFrame, df[is_idle])
-
     with ui.element("div").classes("chart-pair"):
-        if not applications.empty:
+        if not costs.applications.empty:
             bar_chart(
                 "Cost per application (USD)",
-                applications,
+                costs.applications,
                 x="day",
                 y="cost",
                 series="application",
                 value_format=".2~r",
             )
 
-        if not idle.empty:
+        if not costs.idle.empty:
             bar_chart(
                 "Idle (USD)",
-                idle,
+                costs.idle,
                 x="day",
                 y="cost",
                 series="application",

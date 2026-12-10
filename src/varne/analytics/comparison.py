@@ -1,11 +1,13 @@
+from datetime import datetime
 from decimal import Decimal
-from typing import cast
+from typing import ClassVar, cast
 
 import ibis
 from ibis.expr.types.relations import Table
+from pydantic import BaseModel, ConfigDict
 
 from varne.analytics.latest import latest_per_day
-from varne.catalog.comparison import ContainerCost, image_of
+from varne.catalog.comparison import ContainerCost, IdleCost, MachineCost, image_of
 from varne.config import SourceId, SourceType, StackId
 from varne.db.lock import serialized
 from varne.db.schema import TableFactBilling
@@ -52,26 +54,54 @@ def get_container_costs_per_day(
     )
 
 
+class ContainerCostRow(BaseModel):
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid", strict=True)
+
+    source_id: SourceId
+    # `None` for what no container used.
+    service_name: str | None
+    tags: str
+    cost: Decimal
+    hours: Decimal
+
+
+class DailyContainerCostRow(BaseModel):
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid", strict=True)
+
+    day: datetime
+    # `None` for what no container used.
+    service_name: str | None
+    tags: str
+    cost: Decimal
+
+
+def records(table: Table) -> list[dict[str, object]]:
+    """The rows of a query, each to be validated by the model it is read into."""
+    return cast(list[dict[str, object]], table.to_pyarrow().to_pylist())
+
+
+def machine_cost(row: ContainerCostRow) -> MachineCost:
+    if row.service_name is None:
+        return IdleCost(row.source_id, row.cost, row.hours)
+
+    return ContainerCost(
+        row.source_id, row.service_name, image_of(row.tags), row.cost, row.hours
+    )
+
+
 @serialized
 def get_container_cost_rows(
     db: DatabaseBackend, stack_id: StackId
-) -> list[ContainerCost]:
-    df = get_container_costs(db, stack_id).to_pandas()
+) -> list[MachineCost]:
+    rows = records(get_container_costs(db, stack_id))
 
-    return [
-        ContainerCost(
-            source_id=source_id,
-            name=name,
-            image=image_of(tags),
-            cost=Decimal(str(cost)),
-            hours=Decimal(str(hours)),
-        )
-        for source_id, name, tags, cost, hours in zip(
-            cast(list[str], df["source_id"].tolist()),
-            cast(list[str], df["service_name"].tolist()),
-            cast(list[str], df["tags"].tolist()),
-            cast(list[object], df["cost"].tolist()),
-            cast(list[object], df["hours"].tolist()),
-            strict=True,
-        )
-    ]
+    return [machine_cost(ContainerCostRow.model_validate(row)) for row in rows]
+
+
+@serialized
+def get_container_cost_per_day_rows(
+    db: DatabaseBackend, stack_id: StackId, source_id: SourceId
+) -> list[DailyContainerCostRow]:
+    rows = records(get_container_costs_per_day(db, stack_id, source_id))
+
+    return [DailyContainerCostRow.model_validate(row) for row in rows]

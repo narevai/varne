@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import cast
 
+from varne.analytics.comparison import DailyContainerCostRow
 from varne.ui.components.application_costs import cost_per_application
 from varne.ui.format import container_label
 
@@ -10,73 +10,69 @@ SEARX = '{"system": "lab", "image": "searxng/searxng:1"}'
 UNKNOWN = '{"system": "lab", "image": "ghcr.io/someone/thing:1"}'
 
 
+def row(
+    name: str | None, tags: str, cost: int, day: datetime = DAY
+) -> DailyContainerCostRow:
+    return DailyContainerCostRow(
+        day=day, service_name=name, tags=tags, cost=Decimal(cost)
+    )
+
+
 def test_containers_of_one_application_are_added_up():
-    df = cost_per_application(
+    costs = cost_per_application(
         [
-            (
-                DAY,
-                "photos",
-                '{"image": "ghcr.io/immich-app/immich-server:1"}',
-                Decimal(2),
-            ),
-            (
-                DAY,
-                "ml",
-                '{"image": "ghcr.io/immich-app/immich-machine-learning:1"}',
-                Decimal(1),
-            ),
+            row("photos", '{"image": "ghcr.io/immich-app/immich-server:1"}', 2),
+            row("ml", '{"image": "ghcr.io/immich-app/immich-machine-learning:1"}', 1),
         ]
     )
 
-    assert df["application"].tolist() == ["Immich"]
-    assert df["cost"].tolist() == [3.0]
+    assert costs.applications["application"].tolist() == ["Immich"]
+    assert costs.applications["cost"].tolist() == [3.0]
 
 
-def test_what_no_container_used_is_a_series_of_its_own():
-    df = cost_per_application(
-        [(DAY, "Idle", "{}", Decimal(20)), (DAY, "s", SEARX, Decimal(1))]
-    )
+def test_what_no_container_used_is_kept_apart_from_the_applications():
+    costs = cost_per_application([row(None, "{}", 20), row("s", SEARX, 1)])
 
-    costs = dict(
-        zip(
-            cast(list[str], df["application"].tolist()),
-            cast(list[float], df["cost"].tolist()),
-            strict=True,
-        )
-    )
-    assert costs == {"Idle": 20.0, "SearXNG": 1.0}
+    assert costs.applications["application"].tolist() == ["SearXNG"]
+    assert costs.applications["cost"].tolist() == [1.0]
+    assert costs.idle["application"].tolist() == ["Idle"]
+    assert costs.idle["cost"].tolist() == [20.0]
+
+
+def test_a_container_named_idle_is_an_application_like_any_other():
+    costs = cost_per_application([row("Idle", SEARX, 1)])
+
+    assert costs.applications["application"].tolist() == ["SearXNG"]
+    assert costs.idle.empty
 
 
 def test_an_application_outside_the_catalog_goes_by_the_name_of_its_image():
-    df = cost_per_application(
-        [(DAY, "a", UNKNOWN, Decimal(1)), (DAY, "b", UNKNOWN, Decimal(2))]
-    )
+    costs = cost_per_application([row("a", UNKNOWN, 1), row("b", UNKNOWN, 2)])
 
-    assert df["application"].tolist() == ["Thing"]
-    assert df["cost"].tolist() == [3.0]
+    assert costs.applications["application"].tolist() == ["Thing"]
+    assert costs.applications["cost"].tolist() == [3.0]
 
 
 def test_containers_without_an_image_are_grouped_together():
-    df = cost_per_application(
-        [(DAY, "a", "{}", Decimal(1)), (DAY, "b", "{}", Decimal(2))]
-    )
+    costs = cost_per_application([row("a", "{}", 1), row("b", "{}", 2)])
 
-    assert df["application"].tolist() == ["Other"]
-    assert df["cost"].tolist() == [3.0]
+    assert costs.applications["application"].tolist() == ["Other"]
+    assert costs.applications["cost"].tolist() == [3.0]
 
 
 def test_every_day_is_kept_apart():
     other_day = datetime(2026, 9, 10, tzinfo=UTC)
 
-    df = cost_per_application(
-        [(DAY, "s", SEARX, Decimal(1)), (other_day, "s", SEARX, Decimal(2))]
-    )
+    costs = cost_per_application([row("s", SEARX, 1), row("s", SEARX, 2, other_day)])
 
-    assert df["cost"].tolist() == [1.0, 2.0]
+    assert costs.applications["cost"].tolist() == [1.0, 2.0]
 
 
-def test_no_costs_give_an_empty_frame():
-    assert cost_per_application([]).empty
+def test_no_costs_give_empty_frames():
+    costs = cost_per_application([])
+
+    assert costs.applications.empty
+    assert costs.idle.empty
 
 
 def test_only_the_main_container_is_named_in_full_and_the_next_one_cut_short():

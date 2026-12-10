@@ -2,7 +2,7 @@ import json
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from varne.providers.docker.allocation import IDLE, allocate_costs, elapsed
+from varne.providers.docker.allocation import allocate_costs, elapsed
 from varne.providers.docker.types import CostKind, CostLine
 from varne.providers.docker.usage import DockerUsage, HourlyUsage
 from varne.providers.types import RowFactBilling
@@ -50,7 +50,7 @@ def allocate(
     )
 
 
-def costs(rows: list[RowFactBilling]) -> dict[tuple[int, str], Decimal]:
+def costs(rows: list[RowFactBilling]) -> dict[tuple[int, str | None], Decimal]:
     return {(r.charge_period_start.day, r.service_name): r.billed_cost for r in rows}
 
 
@@ -62,7 +62,7 @@ def test_a_container_pays_for_the_share_of_the_machine_it_used():
 
     assert costs(rows)[9, "web"] == Decimal("0.175")
     # the rest of hour 10, and nothing before it: there is no data to book it on
-    assert costs(rows)[9, IDLE] == Decimal("0.825")
+    assert costs(rows)[9, None] == Decimal("0.825")
 
 
 def test_rows_of_a_day_add_up_to_the_cost_of_the_machine():
@@ -83,7 +83,7 @@ def test_hours_without_capacity_are_all_idle():
 
     rows = allocate(hours, now=datetime(2026, 9, 10, tzinfo=UTC))
 
-    assert costs(rows) == {(9, IDLE): Decimal(14)}
+    assert costs(rows) == {(9, None): Decimal(14)}
 
 
 def test_a_container_cannot_use_more_than_the_machine_has():
@@ -97,7 +97,7 @@ def test_a_container_cannot_use_more_than_the_machine_has():
     by_name = {name: cost for (_, name), cost in costs(rows).items()}
 
     assert by_name["web"] == by_name["db"]
-    assert IDLE in by_name and by_name[IDLE] > 0
+    assert None in by_name and by_name[None] > 0
     assert sum(r.billed_cost for r in rows) == Decimal(2)
 
 
@@ -174,7 +174,7 @@ def test_rows_carry_the_image_and_the_system_for_the_comparison():
 
     assert tags["web"] == {"system": "lab", "image": "nginx:1"}
     assert tags["db"] == {"system": "lab"}
-    assert tags[IDLE] == {}
+    assert tags[None] == {}
 
 
 def test_rows_are_dollars_for_compute():

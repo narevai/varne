@@ -44,10 +44,11 @@ def test_the_cost_is_split_over_the_containers_and_idle_capacity(
 
     services = set(
         cast(
-            list[str], db.table(TableName.FACT_BILLING).service_name.execute().tolist()
+            list[str | None],
+            db.table(TableName.FACT_BILLING).service_name.execute().tolist(),
         )
     )
-    assert "Idle" in services
+    assert None in services
     assert "compose-lab-elastic-search-1" in services
     assert len(services) > 100
 

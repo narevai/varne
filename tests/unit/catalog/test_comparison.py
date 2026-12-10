@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from varne.catalog.comparison import ContainerCost, compare, image_of
+from varne.catalog.comparison import ContainerCost, IdleCost, compare, image_of
 
 
 def cost(
@@ -13,6 +13,10 @@ def cost(
     return ContainerCost(source, name, image, Decimal(amount), Decimal(hours))
 
 
+def idle(amount: str, hours: str = "730", source: str = "lab") -> IdleCost:
+    return IdleCost(source, Decimal(amount), Decimal(hours))
+
+
 def test_a_recognised_application_is_compared_with_its_subscription():
     comparison = compare(
         [
@@ -20,7 +24,7 @@ def test_a_recognised_application_is_compared_with_its_subscription():
             cost(
                 "photos-ml", "ghcr.io/immich-app/immich-machine-learning:x", "2", "200"
             ),
-            cost("Idle", None, "14", "230"),
+            idle("14", "230"),
         ]
     )
 
@@ -37,7 +41,7 @@ def test_the_investment_is_the_whole_machine_idle_and_unknown_included():
         [
             cost("search", "searxng/searxng:1", "3", "300"),
             cost("mystery", "ghcr.io/someone/thing:1", "5", "300"),
-            cost("Idle", None, "12", "130"),
+            idle("12", "130"),
         ]
     )
 
@@ -73,7 +77,7 @@ def test_an_application_without_a_counterpart_is_listed_with_its_cost():
     comparison = compare(
         [
             cost("logs", "amir20/dozzle:latest", "6", "100"),
-            cost("Idle", None, "94", "630"),
+            idle("94", "630"),
         ]
     )
 
@@ -115,7 +119,7 @@ def test_costs_are_scaled_to_a_month_and_subscriptions_are_not():
     comparison = compare(
         [
             cost("search", "searxng/searxng:1", "3", "100"),
-            cost("Idle", None, "7", "265"),
+            idle("7", "265"),
         ]
     )
 
@@ -140,10 +144,17 @@ def test_one_subscription_replacing_several_applications_counts_once():
 
 
 def test_the_period_is_how_long_the_machine_ran():
-    comparison = compare([cost("Idle", None, "5", "48")])
+    comparison = compare([idle("5", "48")])
 
     assert comparison.hours == Decimal(48)
     assert comparison.days == Decimal(2)
+
+
+def test_a_container_named_idle_is_an_application_like_any_other():
+    comparison = compare([cost("Idle", "searxng/searxng:1", "3")])
+
+    assert comparison.idle == Decimal(0)
+    assert [app.app for app in comparison.apps] == ["SearXNG"]
 
 
 def test_without_cost_there_is_no_return():
