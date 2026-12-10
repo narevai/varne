@@ -1,4 +1,4 @@
-.PHONY: install format check test dev debug
+.PHONY: install format check test dev debug docs docs-check
 
 install:
 	@requirements=$$(mktemp) && \
@@ -23,6 +23,12 @@ test:
 
 dev:
 	ENVIRONMENT=development DEBUG=false LOG_LEVEL=DEBUG python -m varne.app
+
+docs:
+	npm --prefix docs run dev
+
+docs-check:
+	npm --prefix docs run test
 
 vcr-record:
 	infisical run -- pytest --record-mode=new_episodes
