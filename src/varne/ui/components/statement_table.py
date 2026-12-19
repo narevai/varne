@@ -11,7 +11,6 @@ def logo_tile(kind: str, icon: str, mono: str, symbol: str) -> str:
         </div>"""
 
 
-# The application of a row: its logo, its name, and the containers it runs in.
 APPLICATION_CELL = f"""
 <q-td :props="props">
     <div class="cell-logo"
@@ -35,7 +34,6 @@ APPLICATION_CELL = f"""
 </q-td>
 """.replace("@tip-attributes", TIP_ATTRIBUTES)
 
-# The hosted service of a row: the logo of the service, never that of the application.
 HOSTED_CELL = f"""
 <q-td :props="props">
     <div class="cell-logo">

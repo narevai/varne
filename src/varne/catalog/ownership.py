@@ -14,11 +14,8 @@ from varne.units import DAYS_PER_MONTH, HOURS_PER_MONTH
 class Ownership:
     """The cost of the machines in a month, and what it is made of."""
 
-    # `(kind, USD per month)`; together they are the cost of the machines.
     lines: tuple[tuple[CostKind, Decimal], ...]
     total: Decimal
-    # What was paid for the hardware. It is not known of machines that are rented by
-    # the hour, and then there is nothing that could pay back.
     hardware_price: Decimal | None
 
 
@@ -27,11 +24,7 @@ class Payback:
     """When the hardware has paid for itself with the subscriptions it replaces."""
 
     hardware_price: Decimal
-    # What is saved in a month: the subscriptions that are not paid, less what running
-    # the machines costs. The hardware is not part of it, its price is what is paid
-    # back, so this is more than the "avoided" of the page.
     saved_per_month: Decimal
-    # `None` when nothing is saved, and so it never pays back.
     months: Decimal | None
 
 

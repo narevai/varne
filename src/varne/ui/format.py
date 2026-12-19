@@ -5,7 +5,6 @@ def dollars(amount: Decimal | None) -> str:
     if amount is None:
         return "—"
 
-    # a container costs fractions of a cent an hour, cents alone would show $0.00
     if 0 < abs(amount) < Decimal("0.01"):
         return f"${amount:.4f}"
 

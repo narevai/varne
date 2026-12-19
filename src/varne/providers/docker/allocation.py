@@ -17,8 +17,6 @@ from varne.providers.types import RowFactBilling
 HOUR = timedelta(hours=1)
 DAY = timedelta(days=1)
 
-# A container is charged for the share of the machine it used: half for the
-# processor, half for the memory.
 CPU_WEIGHT = Decimal("0.5")
 MEMORY_WEIGHT = Decimal("0.5")
 CPU_FULL = Decimal(100 * PERCENT_FACTOR)
@@ -152,7 +150,6 @@ def allocate_costs(
         if cost > 0
     ]
 
-    # unused capacity last, as the database sorts a missing name
     return sorted(
         rows,
         key=lambda row: (

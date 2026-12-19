@@ -18,7 +18,6 @@ class FormField:
     key: str
     label: str
     kind: Kind = "text"
-    # A secret is either written in the file or read from an environment variable.
     env_key: str | None = None
     hint: str = ""
 
@@ -53,7 +52,6 @@ SOURCE_FIELDS: dict[SourceType, list[FormField]] = {
     SourceType.DOCKER: [],
 }
 
-# What a Docker machine costs: a rented hourly rate, or hardware plus power.
 HOURLY_COST = [FormField("hourly_cost", "Cost per hour (USD)", "number")]
 HARDWARE_COST = [
     FormField("machine_cost", "Price of the machine (USD)", "number"),
@@ -82,7 +80,6 @@ ICONS: dict[SourceType, str] = {
     SourceType.VERCEL: "change_history",
 }
 
-# Logos of the sources that have one; the rest get an icon. Drawn in black alone.
 LOGOS: dict[SourceType, str] = {
     SourceType.ANTHROPIC: "anthropic.svg",
     SourceType.DOCKER: "docker.svg",
@@ -200,7 +197,6 @@ def secret_input(data: Data, field: FormField) -> None:
     def switch(value: str) -> None:
         nonlocal from_env
         from_env = value == ENVIRONMENT
-        # exactly one of them is in the file
         data[field.key if from_env else env_key] = ""
         holder.refresh()
 
@@ -282,7 +278,6 @@ def docker_form(source: Data) -> None:
     def switch(value: str) -> None:
         nonlocal rented
         rented = value == RENTED
-        # hourly rate and hardware exclude each other
         for field in HARDWARE_COST if rented else HOURLY_COST:
             cost[field.key] = None
         fields.refresh()

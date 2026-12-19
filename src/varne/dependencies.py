@@ -114,7 +114,6 @@ def get_service(stack_id: StackId, source: ConfigSource) -> ProviderService:
         case ConfigDocker():
             return DockerService(
                 db=get_db(),
-                # the demo has no hub to read, its host is made up
                 usage=DemoUsage()
                 if get_settings().demo_mode
                 else BeszelUsage(

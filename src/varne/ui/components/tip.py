@@ -8,9 +8,7 @@ from nicegui import ui
 
 type Tip = tuple[tuple[str, str], ...]
 
-# for a tooltip made in Python
 TIP_PROPS = "delay=0 hide-delay=0 transition-show=fade transition-hide=fade transition-duration=120"
-# for a `q-tooltip` in a template of a table
 TIP_ATTRIBUTES = 'transition-show="fade" transition-hide="fade" :transition-duration="120" :delay="0" :hide-delay="0"'
 
 

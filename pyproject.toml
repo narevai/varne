@@ -61,6 +61,7 @@ filterwarnings = [
     "ignore:The 'future.infer_string' option is deprecated:Warning:^ibis\\.formats\\.pandas$",
     "ignore::pydantic.warnings.PydanticDeprecatedSince211",
     "ignore:The anyio\\.abc\\.BlockingPortal alias is deprecated:DeprecationWarning:starlette\\.testclient",
+    "ignore:_pytest\\.python\\.CallSpec2 has been renamed to CallSpec:pytest.PytestRemovedIn10Warning:anyio\\.pytest_plugin",
 ]
 
 [tool.basedpyright]

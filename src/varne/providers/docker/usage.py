@@ -5,10 +5,8 @@ from typing import Protocol
 
 import httpx2 as httpx
 
-# Whole-machine figures live under this stand-in for a container name.
 SYSTEM_ENTITY = "system"
 
-# CPU is stored as a percentage times this factor, so 100 % is 10_000.
 PERCENT_FACTOR = 100
 
 type RecordResponse = Callable[[httpx.Response], None]
@@ -28,7 +26,6 @@ class HourlyUsage:
 @dataclass(frozen=True)
 class DockerUsage:
     hours: list[HourlyUsage]
-    # (system, container) -> image the container was started from
     images: dict[tuple[str, str], str]
 
 

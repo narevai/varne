@@ -64,7 +64,6 @@ def create_layout(title: str = "") -> Layout:
         if get_settings().environment == "development":
             nav_item("Components", "widgets", "/dev/components")
 
-        # the bottom of the menu is left free, Varne Cloud adds its account there
         ui.space()
         ui.label(f"v{get_settings().api_version}").classes("nav-version")
 

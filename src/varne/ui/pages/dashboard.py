@@ -32,9 +32,6 @@ from varne.ui.format import container_label, dollars, money, plural, tone
 from varne.ui.layout import create_layout
 from varne.ui.sync import sync_with_notice
 
-# The table lists this many applications, or more when more of them are compared: every
-# one that is compared is listed, the ones that are not fill what is left, and the rest
-# is folded into one row.
 LISTED_ROWS = 25
 
 
@@ -48,15 +45,12 @@ def statement_rows(
     ]
     rest = [app for app in comparison.apps if app not in compared]
 
-    # One subscription stands in for all the applications that share it, and is paid for
-    # once: the first of them carries its price, against what all of them cost to run.
     shared_cost: dict[str, Decimal] = {}
     for app in compared:
         if app.hosted is not None:
             shared_cost[app.hosted.id] = (
                 shared_cost.get(app.hosted.id, Decimal(0)) + app.self_hosted
             )
-    # the application that carries the price of each
     priced: dict[str, str] = {}
 
     def row(app: AppComparison) -> dict[str, str]:
@@ -74,7 +68,6 @@ def statement_rows(
             else "",
             "self_hosted": dollars(app.self_hosted),
             "alternative": app.alternative or "",
-            # the logo of the service, never that of the application
             "hosted": "yes" if app.hosted else "",
             "hosted_icon": (
                 f"/ui-assets/icons/{ICON_FILES[app.hosted.icon]}"
@@ -108,8 +101,6 @@ def statement_rows(
             "tone": "text-negative",
         }
 
-    # What has nothing to be compared with, one by one: an application of its own, and
-    # each container whose image says nothing about what it is.
     singles: list[tuple[Decimal, dict[str, str]]] = []
     for app in rest:
         if app.app == OTHER:
@@ -142,12 +133,10 @@ def statement_rows(
             sum((cost for cost, _ in hidden), Decimal(0)),
             "click to hide" if expanded else "click to show",
         )
-        # a click on it shows or hides the ones it stands for
         summary["more"] = "yes"
         rows.append(summary)
         if expanded:
             for _, single in hidden:
-                # set in a little, under the row that opened them
                 single["nested"] = "yes"
                 rows.append(single)
     if comparison.idle > 0:
@@ -163,7 +152,6 @@ def app_count(comparison: Comparison) -> int:
     )
 
 
-# What the lines of the cost of a machine are called on the page.
 LINE_LABELS: dict[CostKind, str] = {
     CostKind.HARDWARE: "Cost of hardware",
     CostKind.ELECTRICITY: "Cost of electricity",
@@ -174,7 +162,6 @@ LINE_LABELS: dict[CostKind, str] = {
 def breakdown(owned: Ownership, avoided_cost: Decimal) -> None:
     """What the cost of self-hosting is made of, and when the hardware pays back."""
     with ui.column().classes("breakdown"):
-        # only hardware that was bought can pay back, not a machine rented by the hour
         result = payback(owned, avoided_cost)
         if result is not None:
             amount_line(
@@ -187,13 +174,11 @@ def breakdown(owned: Ownership, avoided_cost: Decimal) -> None:
 
 
 def dashboard_view(comparison: Comparison, owned: Ownership | None) -> None:
-    # one for each hosted service, however many applications stand in for it
     hosted = {
         app.hosted.id: app.hosted for app in comparison.apps if app.hosted is not None
     }
     scale = max(comparison.avoided_cost, comparison.machine_cost)
 
-    # not in a card: it is what the page is about, and it stands out the more for it
     with ui.column().classes("statement"):
         ui.label("Homelab profitability").classes("statement-title")
 
@@ -207,7 +192,6 @@ def dashboard_view(comparison: Comparison, owned: Ownership | None) -> None:
                         ("Service", service.label),
                         ("Price", f"{dollars(service.usd_per_month)} / mo"),
                     ),
-                    # the logo of the service, never that of the application
                     logo=(
                         f"/ui-assets/icons/{ICON_FILES[service.icon]}"
                         if service.icon
@@ -237,7 +221,6 @@ def dashboard_view(comparison: Comparison, owned: Ownership | None) -> None:
         ui.label("Cost of self-hosting").classes("statement-section")
         bar(
             [
-                # one part for each application, so that it is clear what they are
                 *(
                     Segment(
                         app.self_hosted,
@@ -327,7 +310,6 @@ def dashboard_view(comparison: Comparison, owned: Ownership | None) -> None:
 @ui.page("/")
 async def page_dashboard() -> None:
     config_manager = get_config_manager()
-    # the file may have been edited outside of the app since the page was last opened
     _ = config_manager.load()
     layout = create_layout("Dashboard")
     db = get_db()
@@ -338,7 +320,6 @@ async def page_dashboard() -> None:
             no_stacks()
             return
 
-        # which stack it is about, and how many applications it has, live in the top bar
         with layout.header_tools:
             apps_badge = ui.label().classes("app-count")
             apps_badge.set_visibility(False)

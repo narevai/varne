@@ -28,7 +28,6 @@ def seed_demo() -> None:
 
     It runs after the app is up, and not again when the demo has its data.
     """
-    # imported here, the dependencies need the settings, which need this package
     from varne.dependencies import get_config_manager, get_db
     from varne.sync import sync_sources
 

@@ -6,9 +6,7 @@ class SelfHostedApp:
     """An application that is run oneself, and the images it is run from."""
 
     name: str
-    # Names the images of the application go by, see `image_names`.
     slugs: tuple[str, ...]
-    # Name of the logo in `ui/static/icons`, if there is one.
     icon: str | None = None
 
 

@@ -7,17 +7,14 @@ from varne.catalog.equivalents import equivalent_of
 from varne.catalog.hosted import HostedApp
 from varne.catalog.selfhosted import SELF_HOSTED, SelfHostedApp
 
-# Names that say what an image is for, not which application it is.
 GENERIC = frozenset(
     {"server", "app", "web", "api", "backend", "frontend", "worker", "core", "latest"}
 )
-# Publishers of many applications: `linuxserver/sonarr` is Sonarr, not LinuxServer.
 DISTRIBUTORS = frozenset(
     {"linuxserver", "bitnami", "library", "hotio", "binhex", "jlesage", "onedr0p"}
 )
 SUFFIXES = ("-server", "-ce", "-ee", "-alpine", "-web", "-app")
 
-# Logos shipped with the app, by the name of the logo and the file it is in.
 ICON_FILES: dict[str, str] = {
     icon.stem: icon.name
     for icon in sorted(
@@ -27,7 +24,6 @@ ICON_FILES: dict[str, str] = {
 }
 ICONS = frozenset(ICON_FILES)
 
-# Image names that go by another name among the logos.
 ICON_ALIASES = {
     "actual-server": "actual-budget",
     "adventurelog": "adventure-log",
@@ -46,8 +42,6 @@ ICON_ALIASES = {
     "steamcmd": "steam",
     "zwave-js-ui": "z-wave-js-ui",
 }
-# Shortest name that may stand for a longer one: `minecraft` for
-# `minecraft-bedrock-server`.
 MIN_ICON_NAME = 4
 
 INDEX: dict[str, SelfHostedApp] = {
@@ -96,8 +90,6 @@ def image_names(image: str) -> list[str]:
     return list(dict.fromkeys(names))
 
 
-# What other applications run on. An image that is published by an application, such as
-# `immich-app/postgres`, is that application's, and only a plain image is the database.
 INFRASTRUCTURE = frozenset({"PostgreSQL", "Redis", "Valkey"})
 
 

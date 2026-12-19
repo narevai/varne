@@ -9,15 +9,11 @@ class HostedApp:
 
     id: str
     name: str
-    # The plan the price is of: the most popular one, for one seat.
     plan: str
     usd_per_month: Decimal
-    # Where the price was read, and what is good to know about it.
     source: str
     note: str = ""
-    # Name of the logo in `ui/static/icons`, if there is one.
     icon: str | None = None
-    # A logo drawn in black only, which is shown light on the dark theme.
     mono: bool = False
 
     @property
@@ -25,7 +21,6 @@ class HostedApp:
         return f"{self.name} {self.plan}".strip()
 
 
-# Prices checked on 2026-11-20 on the pages given as their source.
 HOSTED: tuple[HostedApp, ...] = (
     HostedApp(
         id="adobe-acrobat-pro",

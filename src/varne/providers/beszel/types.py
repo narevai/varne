@@ -3,8 +3,6 @@ from typing import ClassVar
 
 from pydantic import BaseModel, ConfigDict, Field
 
-# Beszel keeps the same series at several resolutions, finest first.
-# A record is stamped with the end of the period it summarises.
 INTERVALS: tuple[tuple[str, timedelta], ...] = (
     ("1m", timedelta(minutes=1)),
     ("10m", timedelta(minutes=10)),

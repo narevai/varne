@@ -22,15 +22,11 @@ SYSTEM = "demo-server"
 class Container:
     name: str
     image: str
-    # Average use of the processor, in percent of the machine, and of the memory, in MiB.
     cpu: float
     memory: float
-    # How much busier (or quieter) it is at the weekend.
     weekend: float
 
 
-# Eleven of them stand in for a subscription, two do not. None of them is an
-# application whose plan costs so much that it dwarfs the rest.
 CONTAINERS: tuple[Container, ...] = (
     Container(
         "homelab-open-webui-1", "ghcr.io/open-webui/open-webui:v0.11.4", 10, 2800, 0.7

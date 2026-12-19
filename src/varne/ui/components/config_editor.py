@@ -20,7 +20,6 @@ def config_editor(on_saved: Callable[[], None]) -> None:
     config_manager = get_config_manager()
 
     if config_manager.read_only:
-        # nothing to edit: it is shown, and the text says why it cannot be changed
         ui.label(READ_ONLY_MESSAGE).classes("text-sm muted")
         ui.code(config_manager.path.read_text(), language="yaml").classes("w-full")
         return
@@ -45,7 +44,6 @@ def config_editor(on_saved: Callable[[], None]) -> None:
         text = form_to_yaml(form_data)
         editor.set_value(text)
         if save_text(text):
-            # what was saved is now stored: its ids are locked
             form_data.clear()
             form_data.update(yaml_to_form(text))
             form.refresh()
@@ -77,8 +75,6 @@ def config_editor(on_saved: Callable[[], None]) -> None:
         if value is form_tab:
             show_form()
         elif form_changed():
-            # what was done in the form is what the file will say, and the
-            # comments of the text stay while the form changed nothing
             editor.set_value(form_to_yaml(form_data))
 
     try:
@@ -92,7 +88,6 @@ def config_editor(on_saved: Callable[[], None]) -> None:
         form_tab = ui.tab(FORM_TAB)
         yaml_tab = ui.tab(YAML_TAB)
 
-    # a file the form cannot read is opened as text, so that it is not saved over
     with ui.tab_panels(tabs, value=form_tab if form_fits else yaml_tab).classes(
         "w-full"
     ):

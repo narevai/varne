@@ -22,7 +22,6 @@ HOSTNAME = "varne-v1"
 URL = "/v1"
 INSTANCE_FILE = ".instance_id_v1"
 
-# Umami ignores requests that look like bots, so this looks like a browser.
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"
@@ -64,7 +63,6 @@ async def track_server_start(
         "environment": settings.environment,
         "demo": settings.demo_mode,
     }
-    # kept next to the database
     identifier = instance_id(Path(settings.database_path).parent)
     if identifier:
         data["instance_id"] = identifier

@@ -37,7 +37,6 @@ def container_sample(record: BeszelContainerStats) -> Sample:
 
     for container in record.stats:
         values[container.n, "cpu"] = container.c * PERCENT_FACTOR
-        # Beszel reports container memory in MiB, and the machine's in GiB.
         values[container.n, "memory"] = container.m * MIB
 
     return Sample(record.created, record.system, record.type, values)

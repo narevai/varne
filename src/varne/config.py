@@ -18,8 +18,6 @@ class SourceType(StrEnum):
     VERCEL = "vercel"
 
 
-# The sources Varne offers today. The others are in development: they still work
-# from the file, but the app does not show or advertise them.
 SUPPORTED_SOURCES: tuple[SourceType, ...] = (SourceType.DOCKER,)
 
 
@@ -213,8 +211,6 @@ READ_ONLY_MESSAGE = "This is a demo, its configuration cannot be changed."
 class ConfigManager:
     def __init__(self, path: Path | str, read_only: bool = False):
         self.path: Path = Path(path)
-        # a demo is looked at, not changed: anyone who opens it would change it for
-        # everyone
         self.read_only: bool = read_only
         self.config: ConfigVarne | None = None
         self.error: str | None = None

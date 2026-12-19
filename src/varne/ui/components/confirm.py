@@ -11,7 +11,6 @@ def confirm(question: str, on_yes: Callable[[], Awaitable[None] | None]) -> None
         if isawaitable(result):
             await result
 
-    # the theme makes every card as wide as its parent, a dialog is not
     with ui.dialog() as dialog, ui.card().classes("!w-96 max-w-full"):
         ui.label(question)
         with ui.row():
