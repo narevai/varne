@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-19
+
+### Changed
+
+- Update the Python dependencies, including FastAPI 0.168.3, Uvicorn 0.58.0, NiceGUI 4.2.0, DuckDB 1.5.6, Loguru 0.8.0, Pydantic 2.14.4, pydantic-settings 2.16.4 and httpx2 2.18.1.
+- Update the development tooling: Ruff 0.17.8, pytest 9.2.0, pytest-asyncio 1.5.0, basedpyright 1.40.2, pytest-recording 0.15.0, vcrpy 8.5.0 and debugpy 1.8.23.
+
 ## [1.0.1] - 2026-12-10
 
 ### Changed
