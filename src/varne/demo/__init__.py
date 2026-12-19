@@ -5,8 +5,6 @@ network. Its days are the last ten, up to now.
 """
 
 DEMO_STACK_ID = "demo"
-# The memory of the made up machine, in GiB. It is small, so that what the containers
-# use is most of it and only a third of the cost is idle.
 MEMORY_GIB = 14
 DEMO_CONFIG = """\
 stacks:

@@ -11,14 +11,9 @@ class Segment(NamedTuple):
 
     amount: Decimal
     kind: str
-    # What is said of it when it is hovered or tapped, as the rows of a table: the name
-    # of a field and its value, the way the tooltips of the charts say it.
     tip: Tip
-    # Written on it when there is room: the logo, else the text, else the symbol that
-    # stands in for a logo.
     text: str = ""
     logo: str = ""
-    # A logo drawn in black only, to be shown light on the dark theme.
     mono: bool = False
     placeholder: str = ""
 
@@ -53,7 +48,6 @@ def bar(segments: list[Segment], scale: Decimal, ordered: bool = False) -> None:
                             ui.icon(segment.placeholder, size="24px").classes(
                                 "opacity-40"
                             )
-                # a mouse hovers over it, a finger taps it and the tip stays until the next tap
                 with ui.tooltip().classes("seg-tip").props(TIP_PROPS):
                     tip_table(segment.tip)
                 with (

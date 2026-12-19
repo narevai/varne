@@ -9,7 +9,6 @@ from varne.catalog.images import Application, application_name, identify
 from varne.config import SourceId
 from varne.units import HOURS_PER_DAY, HOURS_PER_MONTH
 
-# Containers whose image says nothing about the application.
 OTHER = "Other"
 
 
@@ -38,13 +37,9 @@ type MachineCost = ContainerCost | IdleCost
 class AppComparison:
     app: str
     icon: str | None
-    # Names of the containers it runs in, the one that costs most first.
     containers: tuple[str, ...]
-    # What running it costs in a month.
     self_hosted: Decimal
-    # The hosted service it stands in for, when there is one.
     hosted: HostedApp | None
-    # What each of the containers costs in a month, in the order of `containers`.
     container_costs: tuple[Decimal, ...] = ()
 
     @property
@@ -61,11 +56,9 @@ class AppComparison:
 @dataclass(frozen=True)
 class Comparison:
     apps: list[AppComparison]
-    # Everything the machines cost in a month: applications and idle capacity.
     machine_cost: Decimal
     idle: Decimal
     avoided_cost: Decimal
-    # How long the machines ran, which is the period everything above covers.
     hours: Decimal
 
     @property
@@ -101,7 +94,6 @@ def compare(costs: Iterable[MachineCost]) -> Comparison:
         hours_per_source[item.source_id] = (
             hours_per_source.get(item.source_id, Decimal(0)) + item.hours
         )
-    # Machines run side by side, a subscription runs once.
     period_hours = max(hours_per_source.values(), default=Decimal(0))
     to_month = HOURS_PER_MONTH / period_hours if period_hours > 0 else Decimal(0)
 
@@ -149,7 +141,6 @@ def compare(costs: Iterable[MachineCost]) -> Comparison:
         apps=apps,
         machine_cost=sum((item.cost for item in costs), Decimal(0)) * to_month,
         idle=idle,
-        # One hosted service stands in for all the applications that replace it.
         avoided_cost=sum(
             {
                 app.hosted.id: app.hosted.usd_per_month

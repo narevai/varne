@@ -9,8 +9,6 @@ from varne.settings import get_settings
 from varne.ui.components.in_development import in_development
 from varne.ui.layout import create_layout
 
-# Examples are trusted source constants, never user-supplied code. Keeping source
-# alongside previews makes the gallery directly useful when writing native pages.
 DEMOS: dict[str, str] = {}
 
 

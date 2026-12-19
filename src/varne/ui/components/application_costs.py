@@ -22,9 +22,7 @@ IDLE_LABEL: Final = "Idle"
 
 @dataclass(frozen=True)
 class ApplicationCosts:
-    # `day`, `application` and `cost`, a row for each application on each day.
     applications: pd.DataFrame
-    # The same columns, for what no container used.
     idle: pd.DataFrame
 
 

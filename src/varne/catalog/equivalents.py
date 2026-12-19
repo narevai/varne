@@ -1,9 +1,6 @@
 from varne.catalog.hosted import HOSTED_BY_ID, HostedApp
 from varne.catalog.selfhosted import SelfHostedApp
 
-# The hosted service that a self-hosted application stands in for, by the name of the
-# application and the id of the service. Several applications can stand in for one
-# service, and an application without one is simply not compared.
 EQUIVALENTS: dict[str, str] = {
     "Immich": "icloud-2-tb",
     "Open WebUI": "chatgpt-plus",
@@ -51,7 +48,6 @@ EQUIVALENTS: dict[str, str] = {
     "Frigate": "google-home-premium-standard",
     "MinIO": "backblaze-b2-1tb",
     "ntfy": "ntfy-pro",
-    # what several applications run on is paid for once, however many use it
     "Calibre-Web Automated Book Downloader": "kindle-unlimited",
     "PostgreSQL": "supabase-pro",
     "Redis": "redis-cloud-essentials",

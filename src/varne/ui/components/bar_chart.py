@@ -79,8 +79,6 @@ def bar_chart(
         .properties(
             width="container",
             height=260,
-            # the axes count in the width, or they stick out of the card, and only the width
-            # is fitted, so the plot is as tall in every chart and their axes line up
             autosize=alt.AutoSizeParams(type="fit-x", contains="padding"),
         )
         .configure(background="transparent", font=FONT)

@@ -19,7 +19,6 @@ from varne.ui.components.stack_select import create_stack_select
 from varne.ui.layout import create_layout
 from varne.ui.sync import sync_with_notice
 
-# A source that is stored but no longer configured is grey and can only be removed.
 SOURCE_ROW = """
 <q-tr :props="props" :class="props.row.orphan ? 'opacity-50' : ''">
     <q-td v-for="col in props.cols" :key="col.name" :props="props">
@@ -46,7 +45,6 @@ def when(at: datetime | None) -> str:
 @ui.page("/integrations")
 async def page_integrations() -> None:
     config_manager = get_config_manager()
-    # the file may have been edited outside of the app since the page was last opened
     _ = config_manager.load()
     layout = create_layout("Integrations")
     db = get_db()
@@ -187,11 +185,9 @@ async def page_integrations() -> None:
 
             await content()
 
-        # saving can change the stacks and the sources, so the page starts over
         def start_over() -> None:
             ui.timer(0.6, ui.navigate.reload, once=True)
 
-        # the editor is a section of its own, not a filter of the table above it
         with ui.column().classes("config-section"):
             ui.label("Configuration").classes("section-title")
             config_editor(on_saved=start_over)

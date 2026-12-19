@@ -58,7 +58,6 @@ class ContainerCostRow(BaseModel):
     model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid", strict=True)
 
     source_id: SourceId
-    # `None` for what no container used.
     service_name: str | None
     tags: str
     cost: Decimal
@@ -69,7 +68,6 @@ class DailyContainerCostRow(BaseModel):
     model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid", strict=True)
 
     day: datetime
-    # `None` for what no container used.
     service_name: str | None
     tags: str
     cost: Decimal
